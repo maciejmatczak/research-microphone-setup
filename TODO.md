@@ -1,91 +1,213 @@
 # TODO — Microphone Setup Research Plan
 
-Phased plan, executed top-to-bottom. Each phase has clear deliverables and unblocks the next.
+Forward-only plan from the current strategy discussion. Past research remains in `research/`, but this file tracks what to do next.
 
 ---
 
-## Phase 1 — Foundations & landscape (research, parallel)
+## Strategy
 
-Goal: build the conceptual map. Confirm/refine the plugin list and chain order before deep dives.
+Goal: choose a daily Windows microphone stack that can process a voice chain and expose the result to meeting apps.
 
-- [x] **1a. Equalizer APO** ✓ `research/research-equalizer-apo-2026-05-23.md`
-  - **Result:** APO works on Win11 25H2 capture devices (high confidence; 25H2 is just an enablement-package delta on 24H2). **No native VST3** in APO 1.4 — use **TDR VST2 64-bit builds** + werman rnnoise VST2 mono DLL. Critical install step: click device name white-on-blue in Configurator's Connector column *before* "Install as" becomes editable; may need to cycle SFX/EFX → SFX/MFX → LFX/GFX with reboot. Windows feature updates wipe APO registration — re-open Configurator after each.
-- [x] **1b. Voice signal chain** ✓ `research/research-voice-signal-chain-2026-05-23.md`
-  - **Result:** final chain is `mic → rnnoise → Nova #1 (HPF+EQ) → Kotelnikov → Nova #2 (de-ess+air) → Limiter 6 GE → app`. Two Nova instances confirmed. rnnoise at very front. Final limiter recommended (cheap insurance for VoIP codec safety).
-- [x] **1c. Audio software landscape** ✓ `research/research-audio-software-landscape-2026-05-23.md` → `notes/apps/software-landscape.md`
-  - **Result:** if APO fails on 25H2 → **Plan B is VoiceMeeter Banana + Cantabile Lite** (VST3 via Insert ASIO). Plan C is Elgato Wave Link 3 (easiest). **Avoid SteelSeries Sonar** (not a VST host). Standardize on TDR **VST3** builds — supported by every fallback.
-- [x] **1d. Hardware** ✓ `research/research-hardware-mtrack-xm8500-2026-05-23.md`
-  - **Result:** Solo's preamp adequate for XM8500 at ~10 cm (no Cloudlifter needed). Use **M-Audio driver 1.0.3** on Win11 (not 1.0.4 — breaks 32-bit ASIO). Solo is 16-bit / 48 kHz max. Target peaks at −12 dBFS, gain knob ~11–1 o'clock. Pop filter required (XM8500's built-in foam is weak). Phantom OFF. XM8500 has a ~10 dB peak at 4 kHz to tame in EQ.
+Compare **architectures first**, then the software candidates inside each architecture. Do not treat every app as the same kind of thing.
 
-**Phase 1 exit criteria:** plugin list confirmed; chain order documented; APO install path known. ✓ **PHASE 1 COMPLETE.**
+Top-level architectures:
 
-### Phase 1 consolidated decisions
+- **Integrated audio stack** — one app handles capture, processing, and virtual mic output.
+- **Virtual mixer stack** — mixer app handles routing and built-in DSP.
+- **VST host + VB-CABLE** — standalone host runs the chain; VB-CABLE exposes the processed mic.
+- **Kernel APO** — Windows APO hooks the capture device directly.
+- **Emerging mic-specific tools** — purpose-built mic processors with limited maturity.
 
-- **Host:** Equalizer APO (latest 1.4) on the M-Track Solo capture device
-- **Plugin format:** **VST2 64-bit** (APO has no native VST3; TDR ships VST2)
-- **Final chain order:** `mic → rnnoise → TDR Nova #1 (HPF+EQ) → TDR Kotelnikov → TDR Nova #2 (de-ess+air) → TDR Limiter 6 GE → app`
-- **Sample rate:** 48 kHz everywhere (rnnoise native rate; Solo's max)
-- **Bit depth:** 16-bit (Solo max — fine for voice)
-- **Gain target:** peaks at −12 dBFS, gain knob ~11–1 o'clock, phantom OFF, pop filter ON
-- **Fallback (deferred):** VoiceMeeter Banana + Cantabile Lite if `audiodg.exe` crashes recur
+Out of scope for daily use:
+
+- Full DAWs such as Reaper: too broad and heavy for this goal.
+- Old/minimal hosts such as VSTHost, SAVIHost, MiniHost: not modern enough for first-line research.
 
 ---
 
-## Phase 2 — Plugin deep dives (research, sequential by chain order)
+## Selection Criteria
 
-Goal: per-plugin methodology — what it does, what each control means, recommended starting settings, how to tune by ear, common mistakes.
+Use these criteria for every architecture and candidate.
 
-- [ ] **2a. TDR Nova** → `research/research-tdr-nova-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-nova.md`
-- [ ] **2b. TDR Kotelnikov** → `research/research-tdr-kotelnikov-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-kotelnikov.md`
-- [ ] **2c. xiph/rnnoise** → `research/research-rnnoise-YYYY-MM-DD.md` → `notes/vst-plugins/rnnoise.md`
-- [ ] **2d. TDR Limiter 6 GE** *(conditional — only if Phase 1b confirms a brick-wall limiter is needed)* → `research/research-tdr-limiter-6-ge-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-limiter-6-ge.md`
+- [ ] **Stability and maintainability** — current development, active support, credible user base, low crash risk.
+- [ ] **Daily operability** — auto-start at login, auto-loads the right config/session, restores devices, no manual rerouting before calls.
+- [ ] **Failure visibility** — obvious when processing is off, bypassed, or broken before joining a call.
+- [ ] **Low footprint** — low CPU/background usage, no fan ramp, no broad vendor suite unless it clearly earns its place.
+- [ ] **Community proof** — established, maintained, and used by real users; experimental tools must prove themselves.
+- [ ] **Call latency** — subjectively acceptable for meetings; no need for lab measurement.
+- [ ] **Tuning workflow** — temporary monitoring, per-stage bypass, A/B checks, easy before/after recording through the processed mic device.
+- [ ] **Device behavior** — behaves like a normal Windows recording device; no confusing default-device hijack in normal use.
+- [ ] **Processing quality** — built-in DSP quality for integrated/mixer stacks; VST chain quality for VST-capable stacks.
+- [ ] **Plugin flexibility** — VST3 preferred; VST2 acceptable where needed, especially for rnnoise.
 
-**Phase 2 exit criteria:** every plugin in the chain has a notes file with: stage in chain, control reference, starting settings, tuning by ear, common mistakes.
+Resolved constraints:
 
----
-
-## Phase 3 — Synthesis (writing only, no new research)
-
-Goal: distill research into the user-facing deliverables.
-
-- [ ] Write `notes/audio/fundamentals.md` (dB scales, gain staging, attack/release semantics, voice frequency ranges, what "ratio" means, true-peak vs sample-peak)
-- [ ] Write `notes/implementation-plan.md`:
-  - Section 1: 2-level checklist (install order, configure order, verification)
-  - Section 2: elaborated notes per checklist item
-- [ ] Finalize `notes/hardware.md` (gain staging walkthrough specific to M-Track)
-- [ ] Refresh root `README.md` status + all folder `README.md` indexes
-
-**Phase 3 exit criteria:** a stranger could follow `implementation-plan.md` end-to-end with no other context.
+- [ ] Prefer VST when it is stable and human-operable; do not make VST purity sacred.
+- [ ] Prefer VST3, but allow VST2 for rnnoise if needed.
+- [ ] Use **VB-CABLE** as the default virtual cable for host+cable research.
+- [ ] Treat paid **VAC** as an escalation only if VB-CABLE has stutter or driver problems.
+- [ ] Avoid chained virtual routing unless a simpler architecture fails.
 
 ---
 
-## Phase 4 — Bring-up (hands-on, user-driven)
+## Phase 1 — Research Refresh Before Synthesis
 
-Goal: execute the plan on the actual machine, capture deviations.
+Goal: gather current, architecture-specific evidence before rewriting the landscape notes. Do not synthesize from the existing landscape report alone.
 
-- [ ] Follow `notes/implementation-plan.md` step-by-step
-- [ ] Tick checklist as you go
-- [ ] Capture deviations / discoveries back into the relevant notes (especially Win11 25H2 quirks)
-- [ ] If APO fails to load on the M-Track capture device → trigger **fallback research**: pick the most promising alternative from `notes/audio/software-landscape.md` and run a Phase 1.5 deep dive on it
+Create one focused research report per serious architecture or branch:
+
+- [ ] **Integrated audio stack: Wave Link 3** → `research/research-wave-link-YYYY-MM-DD.md`
+  - Built-in processing quality, VST support, third-party mic/interface support, auto-start, footprint, virtual devices, Windows 11 issues.
+- [ ] **Virtual mixer stack: VoiceMeeter Potato** → `research/research-voicemeeter-potato-YYYY-MM-DD.md`
+  - Built-in DSP, routing model, auto-start, failure visibility, footprint, VAIO stability, whether it can stand alone without VSTs.
+- [ ] **VST host + VB-CABLE architecture** → `research/research-vst-host-vb-cable-YYYY-MM-DD.md`
+  - VB-CABLE setup, sample-rate/latency tuning, exclusive mode, stutter causes, auto-start requirements shared by all hosts.
+- [ ] **VST host candidate: Cantabile** → `research/research-cantabile-YYYY-MM-DD.md`
+  - Maintenance, community, VST2/VST3 support, auto-load sessions, monitoring, bypass/A-B, meters, footprint.
+- [ ] **VST host candidate: Element** → `research/research-element-YYYY-MM-DD.md`
+  - v1.x maturity, maintenance, community, VST2/VST3/CLAP support, graph templates, auto-load behavior, footprint.
+- [ ] **Emerging mic-specific candidate: DirectPipe** → `research/research-directpipe-YYYY-MM-DD.md`
+  - Mic-focused workflow, releases, docs, community size, virtual cable output, auto-start, failure visibility.
+- [ ] **Conditional VST3-only candidate: Pedalboard3** → `research/research-pedalboard3-YYYY-MM-DD.md`
+  - Legitimacy check: real app vs experiment, Windows releases, active maintenance, community, rnnoise VST3 viability.
+- [ ] **Kernel APO status update: Equalizer APO** → update `research/research-equalizer-apo-2026-05-23.md` only if new evidence changes the current lower-priority assessment.
+
+Research acceptance criteria:
+
+- [ ] Each report answers the selection criteria from this TODO.
+- [ ] Each report distinguishes facts, forum reports, and assumptions.
+- [ ] Each report cites sources.
+- [ ] Each report ends with "fit for our use case" and "open questions".
 
 ---
 
-## Phase 1.5 — Alternative stack bench (parallel, user-driven)
+## Phase 2 — Architecture Synthesis
 
-Goal: compare user-mode stacks against APO maintenance risk. Pattern: **VST host + VB-CABLE** (or Wave Link integrated).
+Goal: turn the refreshed research into a concise architecture-first landscape.
 
-- [ ] **1.5a Cantabile Lite + VB-CABLE** — baseline host+cable stack
-- [ ] **1.5b Element 1.0.0 + VB-CABLE** — modular host alternative
-- [ ] **1.5c Pedalboard3 + VB-CABLE** — VST3-only, crash-isolated scanner
-- [ ] **1.5d DirectPipe + VB-CABLE** — mic-native host (optional)
-- [ ] **1.5e Wave Link 3** — integrated stack (no Cantabile)
-- [ ] Document results back into `research/research-audio-software-landscape-2026-05-23.md` and `notes/apps/`
+- [ ] Rewrite `notes/apps/software-landscape.md` as the reader-friendly architecture decision note.
+- [ ] Restructure `research/research-audio-software-landscape-2026-05-23.md` to match the same architecture-first model, or replace it with a new dated landscape report if rewriting becomes messy.
+- [ ] Build a scorecard with qualitative values (`high`, `medium`, `low`, `unknown`) for:
+  - [ ] stability / maintainability,
+  - [ ] daily operability and auto-start,
+  - [ ] failure visibility,
+  - [ ] footprint,
+  - [ ] community proof,
+  - [ ] call latency,
+  - [ ] tuning workflow,
+  - [ ] processing quality,
+  - [ ] plugin flexibility.
+- [ ] Update `notes/apps/README.md` and `notes/README.md` if their reading order or descriptions are stale.
+
+Synthesis acceptance criteria:
+
+- [ ] Equalizer APO, Wave Link 3, VoiceMeeter Potato, and VST host + VB-CABLE appear at the same architecture level.
+- [ ] Cantabile and Element appear as candidates inside VST host + VB-CABLE, not as separate architectures.
+- [ ] DirectPipe is marked emerging.
+- [ ] Pedalboard3 is marked conditional until legitimacy and rnnoise VST3 are proven.
+- [ ] Reaper / full DAWs and old hosts are explicitly out of scope for daily use.
+- [ ] Integrated and mixer stacks are judged as complete products, not only by VST support.
 
 ---
 
-## Deferred / conditional
+## Phase 3 — Application Notes
 
-- **Equalizer APO bring-up** — parallel track; not blocked on 1.5
-- **Wider plugin evaluation** (Analog Obsession, Voxengo, ReaPlugs, etc.) — only if TDR + rnnoise prove insufficient after Phase 4
-- **Acoustic treatment** (room reflections, desk reflections, mic shock mount, pop filter) — out of scope for software-focused research, but flag if it materially affects results
-- [ ] **mic-positioning. Microphone positioning** — Research distance, height, angle, plosive control, and setup consistency using the JustAskJimVO article as the seed source: https://justaskjimvo.studio/well-positioned-microphone/
+Goal: create synthesized, reader-friendly notes for each serious software application or stack. These are the app-level "end nodes" that sit under the architecture overview.
+
+The landscape note answers **which architecture and why**. Each app note answers **what this tool is, how it fits, what to watch for, and whether it remains a candidate**.
+
+Create or update:
+
+- [ ] `notes/apps/equalizer-apo.md` — Kernel APO stack.
+- [ ] `notes/apps/wave-link.md` — Integrated audio stack.
+- [ ] `notes/apps/voicemeeter.md` — VoiceMeeter Potato / virtual mixer stack.
+- [ ] `notes/apps/vst-host-vb-cable.md` — Shared architecture note for host + cable.
+- [ ] `notes/apps/cantabile.md` — VST host candidate.
+- [ ] `notes/apps/element.md` — VST host candidate.
+- [ ] `notes/apps/directpipe.md` — emerging mic-specific candidate, if still credible after research.
+- [ ] `notes/apps/pedalboard3.md` — conditional VST3-only candidate, if still credible after research.
+
+Each app note should include:
+
+- [ ] **Role in the architecture** — complete stack, routing layer, host candidate, or emerging tool.
+- [ ] **Fit for our use case** — why it may or may not work for daily meeting mic processing.
+- [ ] **Processing support** — built-in DSP and/or VST2/VST3/CLAP support.
+- [ ] **Routing model** — how audio reaches Teams/Zoom/Discord.
+- [ ] **Daily operability** — auto-start, auto-load config/session, tray/minimized behavior.
+- [ ] **Failure visibility** — meters, status indicators, obvious broken states.
+- [ ] **Footprint and maintenance** — resource risk, background services, update cadence, community proof.
+- [ ] **Known risks and open questions** — concise and actionable.
+- [ ] **Current status** — serious candidate, lower-priority candidate, emerging, conditional, or out of scope.
+
+Update indexes:
+
+- [ ] Update `notes/apps/README.md` with every app note that exists.
+- [ ] Update `notes/README.md` if the reading order changes.
+
+Exit criteria: each serious option in `notes/apps/software-landscape.md` links to a dedicated app note, or is explicitly marked as not worth an app note yet.
+
+---
+
+## Phase 4 — Plugin and Signal-Chain Notes
+
+Goal: keep plugin decisions separate from host architecture.
+
+- [ ] Rewrite `notes/audio/signal-chain.md` around generic stages first:
+  - [ ] denoise,
+  - [ ] EQ / HPF / tonal shaping,
+  - [ ] compression,
+  - [ ] de-essing,
+  - [ ] limiting.
+- [ ] Then map current candidate plugins to those stages.
+- [ ] Research per-plugin methodology:
+  - [ ] `research/research-rnnoise-YYYY-MM-DD.md` → `notes/vst-plugins/rnnoise.md`
+  - [ ] `research/research-tdr-nova-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-nova.md`
+  - [ ] `research/research-tdr-kotelnikov-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-kotelnikov.md`
+  - [ ] `research/research-tdr-limiter-6-ge-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-limiter-6-ge.md`
+- [ ] Track plugin format needs:
+  - [ ] VST3 preferred in user-mode hosts.
+  - [ ] VST2 allowed for rnnoise if it is the stable path.
+  - [ ] Mixed VST2/VST3 chains allowed where the host supports them.
+
+---
+
+## Phase 5 — Final Synthesis
+
+Goal: turn research into reader-friendly notes and an implementation plan.
+
+- [ ] Finalize `notes/apps/software-landscape.md` as the architecture decision note.
+- [ ] Finalize app notes created in Phase 3.
+- [ ] Write `notes/audio/fundamentals.md`.
+- [ ] Finalize `notes/hardware.md`.
+- [ ] Write `notes/implementation-plan.md` only after a preferred architecture is chosen.
+- [ ] Refresh `README.md` and folder indexes.
+
+Exit criteria: a reader can understand the architecture choices before installing anything.
+
+---
+
+## Phase 6 — Hands-On Validation
+
+Goal: validate only the strongest candidates on the real machine.
+
+- [ ] Pick candidates based on architecture research.
+- [ ] Validate daily operability:
+  - [ ] auto-start,
+  - [ ] auto-load config,
+  - [ ] device restore,
+  - [ ] failure visibility,
+  - [ ] low footprint.
+- [ ] Validate call usability:
+  - [ ] acceptable subjective latency,
+  - [ ] no crackle/stutter,
+  - [ ] meeting app sees the processed mic,
+  - [ ] external recorder can capture the processed mic.
+- [ ] Capture deviations back into the relevant research and notes.
+
+---
+
+## Deferred
+
+- [ ] Wider plugin alternatives only if current processing quality is not good enough.
+- [ ] Acoustic treatment and mic positioning after software architecture is clearer.
+- [ ] Microphone positioning research seeded by JustAskJimVO: https://justaskjimvo.studio/well-positioned-microphone/
