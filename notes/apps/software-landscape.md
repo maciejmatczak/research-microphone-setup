@@ -7,6 +7,7 @@ This note compares architecture choices for a normal Windows meeting microphone 
 The important question is not "which app has the longest feature list?" It is: **where does processing run, and what microphone device does the call app see?**
 
 Deep research: [`../../research/research-windows-microphone-software-architecture-2026-05-23.md`](../../research/research-windows-microphone-software-architecture-2026-05-23.md).
+Earlier broad survey: [`../../research/research-audio-software-landscape-2026-05-23.md`](../../research/research-audio-software-landscape-2026-05-23.md).
 
 ## Short Answer
 
@@ -22,12 +23,12 @@ Keep **VoiceMeeter Potato** as a secondary option when multi-source mixing matte
 
 | Architecture | Main example | How meeting apps receive audio | Fit |
 |---|---|---|---|
-| **Integrated audio stack** | Wave Link 3 | App-owned virtual mix / virtual mic | Best first trial for simple daily operation |
-| **VST host + VB-CABLE** | Cantabile or Element into VB-CABLE | `CABLE Output` recording device | Best first trial for plugin control |
-| **Virtual mixer stack** | VoiceMeeter Potato | VoiceMeeter VAIO / B1-B3 output | Good when routing and mixing matter |
-| **Kernel APO** | Equalizer APO | Same physical mic endpoint | Good latency, weak visibility |
-| **Emerging mic-specific tool** | DirectPipe | Usually VB-CABLE for meeting apps | Promising, not proven |
-| **Conditional VST3-only host** | Pedalboard3 | VB-CABLE if used | Lab-only until packaging and rnnoise VST3 are proven |
+| **Integrated audio stack** | [`Wave Link 3`](./wave-link.md) | App-owned virtual mix / virtual mic | Best first trial for simple daily operation |
+| **VST host + VB-CABLE** | [`Cantabile`](./cantabile.md) or [`Element`](./element.md) into VB-CABLE | `CABLE Output` recording device | Best first trial for plugin control |
+| **Virtual mixer stack** | [`VoiceMeeter Potato`](./voicemeeter.md) | VoiceMeeter VAIO / B1-B3 output | Good when routing and mixing matter |
+| **Kernel APO** | [`Equalizer APO`](./equalizer-apo.md) | Same physical mic endpoint | Good latency, weak visibility |
+| **Emerging mic-specific tool** | [`DirectPipe`](./directpipe.md) | Usually VB-CABLE for meeting apps | Promising, not proven |
+| **Conditional VST3-only host** | [`Pedalboard3`](./pedalboard3.md) | VB-CABLE if used | Lab-only until packaging and rnnoise VST3 are proven |
 
 Full DAWs such as Reaper are out of scope for daily use here. They are excellent reference hosts, but they are too broad for a one-mic meeting stack. Old or minimal hosts such as VSTHost, SAVIHost, and MiniHost are also out of scope unless a very specific test requires them.
 
@@ -61,10 +62,10 @@ Host candidates:
 
 | Candidate | Status | Why |
 |---|---|---|
-| **Cantabile** | First host to bench | Mature Windows live host, strong meters and diagnostics, VST2/VST3 support, command-line session loading. Main concern: its WASAPI support is output-only, so the input/output route may need ASIO or bridge glue. |
-| **Element** | Second host to bench | Modern graph host with VST/VST3/CLAP support and reusable sessions. Main concern: fresh v1.0 maturity, scanner issues, and Windows/VB-CABLE device reports. |
-| **DirectPipe** | Emerging trial | Purpose-built mic processor with VST2/VST3, meters, panic mute, presets, logs, and auto-start. Main concern: tiny public adoption and still needs VB-CABLE for meeting apps. |
-| **Pedalboard3** | Conditional lab candidate | VST3-only visual host. Do not advance until packaged Windows releases and rnnoise VST3 behavior are proven. |
+| [`Cantabile`](./cantabile.md) | First host to bench | Mature Windows live host, strong meters and diagnostics, VST2/VST3 support, command-line session loading. Main concern: its WASAPI support is output-only, so the input/output route may need ASIO or bridge glue. |
+| [`Element`](./element.md) | Second host to bench | Modern graph host with VST/VST3/CLAP support and reusable sessions. Main concern: fresh v1.0 maturity, scanner issues, and Windows/VB-CABLE device reports. |
+| [`DirectPipe`](./directpipe.md) | Emerging trial | Purpose-built mic processor with VST2/VST3, meters, panic mute, presets, logs, and auto-start. Main concern: tiny public adoption and still needs VB-CABLE for meeting apps. |
+| [`Pedalboard3`](./pedalboard3.md) | Conditional lab candidate | VST3-only visual host. Do not advance until packaged Windows releases and rnnoise VST3 behavior are proven. |
 
 ### Virtual Mixer Stack
 
@@ -107,13 +108,13 @@ Values are qualitative: `high`, `medium`, `low`, or `unknown`.
 
 Use this order for evaluation:
 
-1. Test **Wave Link 3** if the goal is the easiest visible daily app.
-2. Test **VST host + VB-CABLE** if exact plugin control matters more than one-app simplicity.
-3. Within host+cable, test **Cantabile** first and **Element** second.
-4. Try **VoiceMeeter Potato** if routing/mixing matters or if its built-in DSP is enough.
-5. Keep **Equalizer APO** as the low-latency fallback.
-6. Try **DirectPipe** only as an emerging mic-specific experiment.
-7. Skip **Pedalboard3** until it has normal Windows release packaging and rnnoise VST3 proof.
+1. Test [`Wave Link 3`](./wave-link.md) if the goal is the easiest visible daily app.
+2. Test [`VST host + VB-CABLE`](./vst-host-vb-cable.md) if exact plugin control matters more than one-app simplicity.
+3. Within host+cable, test [`Cantabile`](./cantabile.md) first and [`Element`](./element.md) second.
+4. Try [`VoiceMeeter Potato`](./voicemeeter.md) if routing/mixing matters or if its built-in DSP is enough.
+5. Keep [`Equalizer APO`](./equalizer-apo.md) as the low-latency fallback.
+6. Try [`DirectPipe`](./directpipe.md) only as an emerging mic-specific experiment.
+7. Skip [`Pedalboard3`](./pedalboard3.md) until it has normal Windows release packaging and rnnoise VST3 proof.
 
 ## What To Validate Before Choosing
 
@@ -129,6 +130,10 @@ Any candidate must pass the same daily test:
 ## See Also
 
 - [`../audio/signal-chain.md`](../audio/signal-chain.md) - stage order and plugin mapping.
-- [`equalizer-apo.md`](./equalizer-apo.md) - current Equalizer APO note.
+- [`wave-link.md`](./wave-link.md) - integrated stack note.
+- [`vst-host-vb-cable.md`](./vst-host-vb-cable.md) - host + virtual cable note.
+- [`voicemeeter.md`](./voicemeeter.md) - virtual mixer stack note.
+- [`equalizer-apo.md`](./equalizer-apo.md) - kernel APO note.
+- [`cantabile.md`](./cantabile.md), [`element.md`](./element.md), [`directpipe.md`](./directpipe.md), [`pedalboard3.md`](./pedalboard3.md) - host and emerging candidate notes.
 - [`../../research/research-windows-microphone-software-architecture-2026-05-23.md`](../../research/research-windows-microphone-software-architecture-2026-05-23.md) - full architecture synthesis with sources.
 - [`../../TODO.md`](../../TODO.md) - phased plan.

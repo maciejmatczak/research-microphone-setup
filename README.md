@@ -10,8 +10,10 @@ Curated research and notes for setting up a dynamic-mic voice chain on Windows f
 
 ## Software (current plan)
 
-- **Host:** Equalizer APO (system-wide capture chain)
-- **VST plugins:** TDR Nova, TDR Kotelnikov, xiph/rnnoise, TDR Limiter 6 GE *(tentative, pending Phase 1 research)*
+- **First architecture trials:** Wave Link 3 and VST host + VB-CABLE
+- **Host candidates:** Cantabile first, Element second; DirectPipe as an emerging trial; Pedalboard3 as a lab-only conditional candidate
+- **Fallback:** Equalizer APO for low-latency, low-footprint testing when weak failure visibility is acceptable
+- **Target chain:** rnnoise -> TDR Nova -> TDR Kotelnikov -> TDR Nova -> TDR Limiter 6 GE
 
 ## Repository layout
 
@@ -30,4 +32,4 @@ Curated research and notes for setting up a dynamic-mic voice chain on Windows f
 
 ## Status
 
-**Phase:** Requirements clarified, scaffolding complete. Phase 1 research not yet started.
+**Phase:** Phase 3 app synthesis complete. Start with [`notes/apps/software-landscape.md`](./notes/apps/software-landscape.md), then read the app note for the architecture being tested.

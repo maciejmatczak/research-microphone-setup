@@ -118,31 +118,31 @@ The landscape note answers **which architecture and why**. Each app note answers
 
 Create or update:
 
-- [ ] `notes/apps/equalizer-apo.md` — Kernel APO stack.
-- [ ] `notes/apps/wave-link.md` — Integrated audio stack.
-- [ ] `notes/apps/voicemeeter.md` — VoiceMeeter Potato / virtual mixer stack.
-- [ ] `notes/apps/vst-host-vb-cable.md` — Shared architecture note for host + cable.
-- [ ] `notes/apps/cantabile.md` — VST host candidate.
-- [ ] `notes/apps/element.md` — VST host candidate.
-- [ ] `notes/apps/directpipe.md` — emerging mic-specific candidate, if still credible after research.
-- [ ] `notes/apps/pedalboard3.md` — conditional VST3-only candidate, if still credible after research.
+- [x] `notes/apps/equalizer-apo.md` — Kernel APO stack.
+- [x] `notes/apps/wave-link.md` — Integrated audio stack.
+- [x] `notes/apps/voicemeeter.md` — VoiceMeeter Potato / virtual mixer stack.
+- [x] `notes/apps/vst-host-vb-cable.md` — Shared architecture note for host + cable.
+- [x] `notes/apps/cantabile.md` — VST host candidate.
+- [x] `notes/apps/element.md` — VST host candidate.
+- [x] `notes/apps/directpipe.md` — emerging mic-specific candidate, if still credible after research.
+- [x] `notes/apps/pedalboard3.md` — conditional VST3-only candidate, if still credible after research.
 
 Each app note should include:
 
-- [ ] **Role in the architecture** — complete stack, routing layer, host candidate, or emerging tool.
-- [ ] **Fit for our use case** — why it may or may not work for daily meeting mic processing.
-- [ ] **Processing support** — built-in DSP and/or VST2/VST3/CLAP support.
-- [ ] **Routing model** — how audio reaches Teams/Zoom/Discord.
-- [ ] **Daily operability** — auto-start, auto-load config/session, tray/minimized behavior.
-- [ ] **Failure visibility** — meters, status indicators, obvious broken states.
-- [ ] **Footprint and maintenance** — resource risk, background services, update cadence, community proof.
-- [ ] **Known risks and open questions** — concise and actionable.
-- [ ] **Current status** — serious candidate, lower-priority candidate, emerging, conditional, or out of scope.
+- [x] **Role in the architecture** — complete stack, routing layer, host candidate, or emerging tool.
+- [x] **Fit for our use case** — why it may or may not work for daily meeting mic processing.
+- [x] **Processing support** — built-in DSP and/or VST2/VST3/CLAP support.
+- [x] **Routing model** — how audio reaches Teams/Zoom/Discord.
+- [x] **Daily operability** — auto-start, auto-load config/session, tray/minimized behavior.
+- [x] **Failure visibility** — meters, status indicators, obvious broken states.
+- [x] **Footprint and maintenance** — resource risk, background services, update cadence, community proof.
+- [x] **Known risks and open questions** — concise and actionable.
+- [x] **Current status** — serious candidate, lower-priority candidate, emerging, conditional, or out of scope.
 
 Update indexes:
 
-- [ ] Update `notes/apps/README.md` with every app note that exists.
-- [ ] Update `notes/README.md` if the reading order changes.
+- [x] Update `notes/apps/README.md` with every app note that exists.
+- [x] Update `notes/README.md` if the reading order changes.
 
 Exit criteria: each serious option in `notes/apps/software-landscape.md` links to a dedicated app note, or is explicitly marked as not worth an app note yet.
 
