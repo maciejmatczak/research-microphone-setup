@@ -56,28 +56,28 @@ Goal: gather current, architecture-specific evidence before rewriting the landsc
 
 Create one focused research report per serious architecture or branch:
 
-- [ ] **Integrated audio stack: Wave Link 3** → `research/research-wave-link-YYYY-MM-DD.md`
+- [x] **Integrated audio stack: Wave Link 3** → `research/research-wave-link-2026-05-23.md`
   - Built-in processing quality, VST support, third-party mic/interface support, auto-start, footprint, virtual devices, Windows 11 issues.
-- [ ] **Virtual mixer stack: VoiceMeeter Potato** → `research/research-voicemeeter-potato-YYYY-MM-DD.md`
+- [x] **Virtual mixer stack: VoiceMeeter Potato** → `research/research-voicemeeter-potato-2026-05-23.md`
   - Built-in DSP, routing model, auto-start, failure visibility, footprint, VAIO stability, whether it can stand alone without VSTs.
-- [ ] **VST host + VB-CABLE architecture** → `research/research-vst-host-vb-cable-YYYY-MM-DD.md`
+- [x] **VST host + VB-CABLE architecture** → `research/research-vst-host-vb-cable-2026-05-23.md`
   - VB-CABLE setup, sample-rate/latency tuning, exclusive mode, stutter causes, auto-start requirements shared by all hosts.
-- [ ] **VST host candidate: Cantabile** → `research/research-cantabile-YYYY-MM-DD.md`
+- [x] **VST host candidate: Cantabile** → `research/research-cantabile-2026-05-23.md`
   - Maintenance, community, VST2/VST3 support, auto-load sessions, monitoring, bypass/A-B, meters, footprint.
-- [ ] **VST host candidate: Element** → `research/research-element-YYYY-MM-DD.md`
+- [x] **VST host candidate: Element** → `research/research-element-2026-05-23.md`
   - v1.x maturity, maintenance, community, VST2/VST3/CLAP support, graph templates, auto-load behavior, footprint.
-- [ ] **Emerging mic-specific candidate: DirectPipe** → `research/research-directpipe-YYYY-MM-DD.md`
+- [x] **Emerging mic-specific candidate: DirectPipe** → `research/research-directpipe-2026-05-23.md`
   - Mic-focused workflow, releases, docs, community size, virtual cable output, auto-start, failure visibility.
-- [ ] **Conditional VST3-only candidate: Pedalboard3** → `research/research-pedalboard3-YYYY-MM-DD.md`
+- [x] **Conditional VST3-only candidate: Pedalboard3** → `research/research-pedalboard3-2026-05-23.md`
   - Legitimacy check: real app vs experiment, Windows releases, active maintenance, community, rnnoise VST3 viability.
-- [ ] **Kernel APO status update: Equalizer APO** → update `research/research-equalizer-apo-2026-05-23.md` only if new evidence changes the current lower-priority assessment.
+- [x] **Kernel APO status update: Equalizer APO** → updated `research/research-equalizer-apo-2026-05-23.md` because new evidence changed the current lower-priority assessment.
 
 Research acceptance criteria:
 
-- [ ] Each report answers the selection criteria from this TODO.
-- [ ] Each report distinguishes facts, forum reports, and assumptions.
-- [ ] Each report cites sources.
-- [ ] Each report ends with "fit for our use case" and "open questions".
+- [x] Each report answers the selection criteria from this TODO.
+- [x] Each report distinguishes facts, forum reports, and assumptions.
+- [x] Each report cites sources.
+- [x] Each report ends with "fit for our use case" and "open questions".
 
 ---
 
