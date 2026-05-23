@@ -1,26 +1,74 @@
 # Windows Microphone-Chain Audio Software Landscape — 2026-05-23
 
-> Shallow but rigorous comparative survey of Windows tools that can host VST plugins on the **microphone input** chain. Written as a **fallback / reference landscape** in case the primary chosen tool, **Equalizer APO**, fails on Windows 11 25H2.
+> Comparative survey of Windows audio stacks for **system-wide voice DSP** (TDR VST3 chain + rnnoise) on Win11 25H2. **Updated:** parallel architecture research — **alternative stacks are co-equal with Equalizer APO**, not mere fallbacks. APO remains documented for low-latency kernel hooking but is deprioritized due to maintenance and Windows-update fragility.
 
 ---
 
 ## TL;DR
 
-- **Plan B (top fallback): VoiceMeeter Banana/Potato + Cantabile (or VSTHost) via the VoiceMeeter Insert ASIO driver.** This is the closest analogue to APO in spirit: virtual mic device that every app can use, with a real VST3 host doing the DSP.
-- **Plan C: Reaper as a live monitor**, piping its output to a VB-CABLE / VoiceMeeter virtual input. Most reliable VST3 host of the bunch, but heavier and per-session.
-- **Avoid SteelSeries Sonar** for this use case — it is *not* a VST host. It only loads its own built-in mic effects. Treat it as an end-product, not infrastructure.
-- **VST3 is universal** across the alternatives we'd actually recommend (Wave Link, VoiceMeeter-via-host, Cantabile, Reaper, Hornet, VSTHost). TDR Nova / TDR Kotelnikov / TDR Limiter (VST3) will load in any of them. Equalizer APO itself is the only odd one out — it can host VST plugins via its bridge, but VST3 support requires extra adapters and is finicky.
-- The Win11 25H2 audio stack is the actual risk surface. APO has had repeated breakage on recent 24H2/25H2 cumulative updates (SourceForge ticket #341, Jan 2026). All the alternatives below run as **user-mode apps** and are therefore immune to APO-style breakage.
+### Research focus (May 2026)
+
+- **Primary pattern under review:** `VST host + virtual recording device` — first candidate **Cantabile Lite + VB-CABLE**; open to **Element**, **Pedalboard3**, **DirectPipe**, and integrated hosts.
+- **Equalizer APO:** valid option (lowest latency, true system-wide) but **not the top priority** — repeated Win11 24H2/25H2 breakage and slow maintenance.
+- **Integrated alternative (no separate host):** **Wave Link 3** — one app, native VST3, own virtual mic driver.
+- **VAIO and VB-CABLE share the same VB-Audio virtual-driver class** — same tuning (48 kHz, `VBCABLE_ControlPanel`); difference is topology (one hop vs chained), not immunity.
+- **Avoid SteelSeries Sonar** — not a VST host.
+
+### Stack families
+
+| Family | Example | Best when |
+|---|---|---|
+| **A — Kernel APO** | Equalizer APO | You accept Windows-update risk for &lt;5 ms latency |
+| **B — Host + VB-CABLE** | Cantabile, Element, Pedalboard3, DirectPipe → CABLE Output | You want a dedicated VST host and minimal glue |
+| **C — Integrated mixer+host** | Wave Link 3 | You want one app, fewest processes |
+| **D — Host + VoiceMeeter** | Cantabile Insert, Reaper → VM | You need multi-source mixing |
 
 ---
 
 ## Intro
 
-The user is on Windows 11 25H2 with a dynamic mic into a USB interface, and the goal is system-wide voice DSP for meetings — TDR plugins (VST3) plus rnnoise — applied before any app (Teams/Zoom/Discord) sees the mic.
+The user is on Windows 11 25H2 with a dynamic mic (M-Track Solo + XM8500), targeting system-wide voice DSP for meetings:
 
-The clean way to do this on Windows is **Equalizer APO**, which hooks the capture endpoint via Microsoft's APO/MFX/EFX extension points and processes audio inside the kernel-side audio engine before the mic data reaches user-mode clients. APO is the default plan.
+`mic → rnnoise → TDR Nova #1 → TDR Kotelnikov → TDR Nova #2 → TDR Limiter 6 GE → app`
 
-If APO can't be made to work (recent Windows updates have a habit of breaking it), the only other architecturally-clean way to get "system-wide" mic DSP on Windows is: **terminate the real mic into a host app, do the DSP there, and present a virtual microphone device to every other app**. That is what every tool in this survey does in some form — with the exception of Sonar (closed effect chain) and APO itself (kernel-level).
+### Plugin format policy (resolved)
+
+- **Prefer VST3** for TDR Nova, Kotelnikov, Limiter 6 in all user-mode hosts.
+- **rnnoise (werman)** stays in the chain — best denoise option from Phase 1b research. werman **v1.10** ships **both VST2 and VST3** in the same release; Windows + APO docs emphasize the **VST2 mono** build (`librnnoise_vst.dll`), which is the most field-tested path on Windows.
+- **Bench order for rnnoise:** try **VST3 first** in each host; if load fails, latency is wrong, or quality differs, fall back to **VST2 mono** without changing hosts.
+- **Host implication:** Cantabile and Element support a **mixed** chain (rnnoise VST2 + TDR VST3) — no blocker. Pedalboard3 and an all-VST3 stack depend on rnnoise VST3 behaving in that host — validate in 1.5c, not assumed.
+
+**Target chain (user-mode hosts):**
+
+`mic → rnnoise (VST3 or VST2) → TDR Nova #1 → Kotelnikov → Nova #2 → Limiter 6 GE → VB-CABLE / virtual mic`
+
+**Two architectural paths** deliver "every app sees the processed mic":
+
+1. **Kernel APO** — Equalizer APO hooks the capture device in the Windows audio engine (low latency; Windows-update fragile).
+2. **User-mode stack** — A VST host (or integrated product) captures the mic, runs the chain, exposes a **virtual recording device** (VB-CABLE, Wave Link mix, VoiceMeeter VAIO, etc.) that meeting apps select as their microphone.
+
+This document surveys path (2) in depth and keeps path (1) as a documented option, not the default research direction.
+
+---
+
+## Alternative stack research program
+
+Hands-on evaluation order for Phase 4 / parallel bench work. Same plugin chain and **48 kHz / 16-bit** everywhere (M-Track Solo max).
+
+| Priority | Stack | Host | Virtual mic glue | Review depth |
+|---|---|---|---|---|
+| **1** | Cantabile Lite + VB-CABLE | Cantabile | CABLE Output | **First** — baseline "host + cable" |
+| **2** | Kushview Element + VB-CABLE | Element 1.0.0 | CABLE Output | **Worth reviewing** — modular host, now stable release |
+| **3** | Pedalboard3 + VB-CABLE | Pedalboard3 | CABLE Output | **Conditional** — VST3-only; only if rnnoise VST3 passes bench |
+| **4** | DirectPipe + VB-CABLE | DirectPipe 4.0.x | CABLE Output (+ Receiver for OBS only) | Mic-first; young project |
+| **5** | Wave Link 3 | Built-in | Wave Link virtual mix | Different architecture — no Cantabile |
+| **6** | Reaper + VB-CABLE | Reaper 7.x | CABLE Output | Reference reliability; heavy |
+| **—** | VoiceMeeter + Cantabile Insert | Cantabile | VAIO Out | Only if mixing required |
+| **—** | Equalizer APO | APO VST bridge | None (kernel) | Parallel track; VST2 TDR builds |
+
+**Pass criteria (each stack):** full chain loads; stable 30+ min VoIP test; no `audiodg.exe` crashes; acceptable latency (&lt;30 ms added); survives reboot + relaunch.
+
+**Skip for this project:** SAVIHost (one plugin per exe), MinimalVst3HostForWindows (toy), minihost (headless/dev), Hornet (plugins not host).
 
 ---
 
@@ -161,31 +209,272 @@ If APO can't be made to work (recent Windows updates have a habit of breaking it
 
 ## Fallback Ranking — If APO Fails on Win11 25H2
 
-User's hard requirements: (a) hosts **VST3** (for TDR), (b) hosts rnnoise (VST2), (c) presents result to *every* meeting app on Windows, (d) low enough latency for voice calls (<30 ms total).
+User's hard requirements: (a) hosts **VST3** (for TDR), (b) hosts rnnoise (VST2), (c) presents result to *every* meeting app on Windows, (d) low enough latency for voice calls (<30 ms total), (e) **robust — no chronic crashes/stutter** (settings tuning OK).
 
-### 🥇 #1 — VoiceMeeter Banana + Cantabile Lite (via Insert ASIO driver)
+> **Ranking revised 2026-05-23** after virtual-cable architecture review. Previous ranking weighted routing flexibility; this ranking weights **stability and minimum virtual-driver hops**.
 
-**Rationale.** This is the closest spiritual replacement for APO: virtual mic that *any* app can pick + a dedicated, stable VST3 host doing the actual DSP. VoiceMeeter is mature, actively maintained (Dec 2025 release), and the Insert workflow is officially supported and documented by VB-Audio. Cantabile is purpose-built for low-latency live VST hosting and handles VST3 cleanly — so TDR Nova / Kotelnikov drop in without drama. Total added latency 10–20 ms is fine for meetings. The only real wart is first-connect flakiness between Cantabile and the Insert driver, well-known and survivable.
+### 🥇 #1 — Elgato Wave Link 3 (integrated Tier A)
 
-### 🥈 #2 — Elgato Wave Link 3
+**Rationale.** For crash-averse fallback, **one app beats two**. Wave Link 3 hosts VST3 natively, presents its own virtual mic mixes, and never touches VB-CABLE or the VoiceMeeter Insert bridge. Fewer processes, fewer clock domains, fewer "first connect" failure modes. Setup is 1/5. Hard rules: lock **48 kHz** (rnnoise dies at 96 kHz), verify virtual endpoints appear in `mmsys.cpl` after Win updates. Trade-offs: no ASIO, less routing than VoiceMeeter, shared effect stack across mixes.
 
-**Rationale.** If the user wants to **stop fighting infrastructure**, Wave Link 3 is the pragmatic choice: native VST3 host inside a virtual mixer, free, no Elgato hardware required, easiest setup on this list (1/5). It loads the user's VST3 chain directly and presents a virtual mic. The trade-off is less routing flexibility than VoiceMeeter, no ASIO (so latency floor is a touch higher), and the 96 kHz / rnnoise gotcha to be aware of. For "TDR + rnnoise on my mic, no fuss", this is probably the best ROI Plan B.
+### 🥈 #2 — VoiceMeeter Banana + Cantabile Lite (via Insert ASIO driver)
 
-### 🥉 #3 — Reaper + VB-CABLE (or VoiceMeeter virtual input)
+**Rationale.** Still the most *flexible* Plan B: virtual mic + dedicated live VST3 host. VoiceMeeter VAIO is the virtual mic — **do not add VB-CABLE in series**. Cantabile handles VST3 cleanly. Total latency 10–20 ms is fine for meetings. Warts: Insert-driver first-connect flakiness (forum #825), two apps must stay running, Insert "i" replaces strip audio. Choose this over Wave Link only if you need multi-source mixing (mic + game + music) or Insert-level routing control.
 
-**Rationale.** Maximum reliability for the VST3 chain itself — Reaper hosts anything, ASIO4ALL or interface-native ASIO gets you to ~5–10 ms, and routing master to a virtual cable is well-documented. The cost is operational: Reaper must be running with a loaded template before every meeting, and the UX is "DAW for a mic" which is a lot of surface area. Worth the heaviness only if VST3 stability inside Cantabile/Wave Link turns out to be brittle.
+### 🥉 #3 — Reaper → VoiceMeeter Input (not VB-CABLE)
+
+**Rationale.** Maximum VST3 plugin reliability — Reaper is the reference host. Route Reaper master to a **VoiceMeeter hardware input**, pick VoiceMeeter VAIO Out as mic in meeting apps. Avoids VB-CABLE entirely. Cost: DAW must run with loaded template before every call; heavy UX for a single mic.
+
+### Honorable #4 — DirectPipe → VB-CABLE
+
+**Rationale.** Modern mic-first host (v4.0.3, Mar 2026) with drift compensation and crash-safe plugin scanning. Still needs VB-CABLE for meeting apps. Promising architecture, **insufficient production history** to rank above Wave Link/VoiceMeeter today. Worth a Phase 4 trial if Wave Link VST hosting misbehaves with the full TDR chain.
 
 > **Honorable Plan B+:** Run **APO for EQ + light dynamics (the parts that work)** alongside **NVIDIA Broadcast for denoise (if RTX present)**. Sometimes the right Plan B is "split the job" rather than replace APO entirely.
 
 ---
 
+## Virtual Audio Architecture — Do You Really Need VB-CABLE?
+
+**Short answer:** Every fallback that presents a "virtual microphone" to Teams/Zoom/Discord needs *some* virtual audio endpoint — but **not all setups need a separate VB-CABLE install**, and **chained virtual cables are where stutter problems concentrate**.
+
+### Three architecture tiers
+
+| Tier | Pattern | Virtual-cable hops | Examples |
+|---|---|---|---|
+| **A — Integrated** | One app owns mic capture, VST DSP, *and* the virtual recording device | **0 extra cables** | Wave Link 3, VoiceMeeter Banana/Potato (VAIO Out), NVIDIA Broadcast |
+| **B — Bridge** | Standalone VST host processes mic → output routed into a virtual mixer/cable → apps pick virtual mic | **1 bridge hop** | Reaper → VoiceMeeter Input; Cantabile → VoiceMeeter Insert; DirectPipe → VB-CABLE |
+| **C — Chained** | Multiple virtual drivers in series (cable → cable → mixer) | **2+ hops** | Reaper → VB-CABLE → VoiceMeeter → another VB-CABLE — **avoid** |
+
+**Key correction to common lore:** Standalone VST hosts (Cantabile, Reaper, VSTHost, Element) do not *inherently* require VB-CABLE. They require **some** way to expose processed audio as a Windows recording device. That can be:
+
+- VoiceMeeter's built-in VAIO (no separate VB-CABLE package),
+- Wave Link's built-in virtual mixes (no VB-CABLE),
+- VB-CABLE alone (minimal but no VST hosting),
+- DirectPipe Receiver VST in OBS/DAW only (shared memory — **does not help Teams/Zoom**, which cannot load VSTs).
+
+For **meeting apps**, Tier A (integrated) or Tier B with **one** virtual endpoint hop is the robust target — whether that endpoint is VAIO or VB-CABLE.
+
+### Correction: VAIO is virtual audio too (same vendor, same failure modes)
+
+**You are correct.** VAIO (Virtual Audio I/O) is not a separate, safer technology than VB-CABLE. VB-Audio's own site describes **"VB-CABLE Technology"** as the engine that powers virtual I/O in their other apps, including VoiceMeeter's VAIO endpoints. Both are Windows kernel audio endpoints implemented by VB-Audio; both appear in `mmsys.cpl`; both use `VBCABLE_ControlPanel.exe` for internal sample rate and latency; both were implicated in Win11 24H2 driver-store / compatibility holds (`vbvoicemeetervaio64_win10.inf`).
+
+What differs is **role and topology**, not immunity:
+
+| | **VB-CABLE** | **VoiceMeeter VAIO** |
+|---|---|---|
+| **What it is** | Pass-through wire: CABLE Input → CABLE Output | Virtual I/O ports owned by VoiceMeeter's mixer engine |
+| **Software in path** | None (driver only) | VoiceMeeter.exe always running |
+| **Tuning surface** | Sample rate, internal latency, multichannel | Same + mixer buffers, strip routing, Insert ASIO bridge |
+| **Stutter causes** | SR mismatch, buffer too low, exclusive mode | **Same** + mixer/Insert misconfiguration |
+
+Saying "use VAIO instead of VB-CABLE for stability" was **misleading** for a Cantabile-centric stack. The honest comparison for Cantabile is:
+
+1. **Cantabile + VB-CABLE only** — fewest moving parts (see below).
+2. **Cantabile + VoiceMeeter Insert** — more routing power, **extra** failure surface (Insert ASIO + two apps), not fewer virtual-audio risks.
+3. **Cantabile + VoiceMeeter hardware input** — Cantabile master → VM strip → VAIO Out; still VAIO, still two apps, no Insert flakiness.
+
+### Cantabile Lite — three Windows output paths (parallel research)
+
+User intent: **Cantabile Lite as fixed VST host** + minimal virtual-audio glue for meeting apps.
+
+```
+Path 1 — Cantabile + VB-CABLE only (simplest virtual layer)
+
+  M-Track mic ──WASAPI/ASIO──► Cantabile (VST chain) ──playback──► "CABLE Input"
+                                                                    │
+                                                            [VB-CABLE driver]
+                                                                    │
+  Teams/Zoom/Discord ◄──recording── "CABLE Output"
+
+  • One VB-Audio virtual driver pair; VoiceMeeter not required.
+  • Cantabile: input = M-Track, output = CABLE Input (playback device).
+  • Meeting apps: microphone = CABLE Output (recording device).
+  • Same 48 kHz + VBCABLE_ControlPanel tuning as VAIO.
+  • Best match for "I want Cantabile; add only what's necessary."
+
+Path 2 — Cantabile + VoiceMeeter Insert (documented VB-Audio workflow)
+
+  M-Track ──► VoiceMeeter strip ──Insert ASIO──► Cantabile (VST) ──returns──► strip
+                      │
+                      └──► B1 / "VoiceMeeter Output" ──► meeting apps
+
+  • Still VAIO virtual mic at the end — same driver family as above.
+  • Adds Insert ASIO bridge (forum #825: first-connect flakiness).
+  • Justified when you need VM mixing (mic + game + music) or strip-level routing.
+
+Path 3 — Cantabile + VoiceMeeter hardware input (no Insert)
+
+  M-Track ──► Cantabile (VST) ──master out──► VoiceMeeter Hardware Input strip
+                      │
+                      └──► VAIO Out ──► meeting apps
+
+  • Avoids Insert driver; still two apps + VAIO.
+  • Extra mixer buffer vs Path 1; only worth it if you already run VoiceMeeter.
+```
+
+**Recommendation for Cantabile-first parallel research:** prototype **Path 1** first. If stable at 48 kHz with your full TDR + rnnoise chain, you may never need VoiceMeeter. Escalate to Path 2 only if you need multi-source mixing.
+
+**Wave Link vs Cantabile+VB-CABLE:** Wave Link is still Tier A (host + virtual mic in one app). Cantabile+VB-CABLE is Tier B with a **simpler** virtual layer than Cantabile+VoiceMeeter, but **two** processes (Cantabile + driver) vs one (Wave Link). Trade-off: best VST host control vs fewest apps.
+
+### Why virtual audio stutters on Windows — and what actually fixes it
+
+Stutter/crackle/robot voice with virtual audio is **common enough to plan for**, but usually **configuration-driven**, not random driver corruption. VB-Audio's own troubleshooting doc and forum threads converge on the same causes:
+
+1. **Sample-rate mismatch** — virtual device internal rate (often 96 kHz default) differs from host app or physical interface (your chain is **48 kHz** on M-Track Solo). Fix: set VB-CABLE / VoiceMeeter VAIO internal rate to **48000 Hz** via `VBCABLE_ControlPanel.exe` (run as admin).
+2. **Buffer / internal latency too low** — default VAIO internal latency is **7168 samples** (~150 ms at 48 kHz). Lower values reduce latency but increase dropouts under CPU load. Fix: increase internal latency in VBCABLE_ControlPanel if crackling persists after rate match.
+3. **Device conflicts** — another app holds exclusive mode on the same physical output VoiceMeeter uses as A1 hardware out. Fix: disable *Exclusive Mode* on all Windows audio devices; ensure VoiceMeeter A1 goes to a physical device no other app shares.
+4. **Chained virtual drivers** — routing through standalone VB-CABLE *into* VoiceMeeter *into* another cable multiplies clock-drift and buffer mismatch risk. Fix: pick **one** virtual endpoint (CABLE Output *or* VAIO Out), not both in series.
+5. **Windows feature-update driver ghosts** — 24H2 blocked updates when `vbvoicemeetervaio64_win10.inf` lingered in Driver Store after uninstall; 24H2/25H2 also hide disabled virtual endpoints aggressively. Fix: `pnputil /enum-drivers`, clean stale OEM INF, reinstall latest drivers; re-enable devices in legacy `mmsys.cpl`.
+
+**Paid alternative:** Eugene Muzychenko's **Virtual Audio Cable (VAC)** — more granular buffer/clock control than VB-CABLE, actively maintained (RT Audio packet mode, glitch detection icons in control panel). Used by pro streamers who outgrow VB-CABLE. Adds cost (~$30) and another driver layer; only worth it if free stack still glitches after tuning.
+
+### Robustness lens — re-ranking for "no crashes, willing to tune settings"
+
+User constraint: **tinker with audio settings OK; crashes and chronic stutter not OK.**
+
+| Rank | Stack | Why for robustness | Virtual-cable risk | Main wart |
+|---|---|---|---|---|
+| **1** | **Wave Link 3** (solo) | Single maintained app; native VST3 host + own virtual mic driver; no Insert-bridge, no second host process | **Low** — one integrated driver, no VB-CABLE | 96 kHz kills rnnoise (stay 48 kHz); Win11 24H2 virtual endpoints sometimes vanish until re-enabled; no ASIO; shared effect stack across mixes |
+| **2** | **Cantabile Lite + VB-CABLE** | Cantabile-first; one virtual driver pair; no VoiceMeeter/Insert | **Medium** — same VB-Audio virtual driver class as VAIO; 48 kHz + ControlPanel tuning | Two apps (Cantabile + driver); no built-in mixer; Cantabile must stay running |
+| **2b** | **VoiceMeeter Banana + Cantabile** (Insert) | Maximum routing flexibility | **Medium–high** — VAIO *plus* Insert ASIO bridge | Insert first-connect flakiness; strictly more complex than Cantabile+VB-CABLE alone |
+| **3** | **DirectPipe → VB-CABLE** | Purpose-built mic VST host (v4.0.3, Mar 2026); out-of-process plugin scanner with crash blacklist; clock-drift compensation; portable single exe | **Medium** — still needs VB-CABLE (or similar) for Discord/Zoom; Receiver VST only helps OBS/DAW | **Young project** (~4 GitHub stars, Feb 2026); not battle-tested at VoiceMeeter scale; GPL, Korean/English docs |
+| **4** | **Reaper → VoiceMeeter Input** (not VB-CABLE) | "If it doesn't work in Reaper, the plugin is broken" — best VST3 reliability | **Medium** — one VoiceMeeter hop, avoid VB-CABLE | DAW overhead; must load template each session; overkill for meetings-only |
+| **5** | **Reaper → VB-CABLE** | Well-documented | **Higher** — standalone cable driver, no mixer buffering | Same Reaper overhead + cable buffer tuning |
+| **6** | **ASIO4ALL + VSTHost/Element** | Lightweight | **High** — ASIO4ALL exclusive mode fights Windows audio; Element still beta (1.0.0b1) | Wrong abstraction for system-wide mic |
+
+**Wave Link 3 moves to #1 for robustness** (vs the earlier #2 ranking that weighted routing flexibility). The VoiceMeeter+Cantabile combo is still the most *flexible* Plan B, but adds process count and Insert-driver fragility — exactly the kind of "works until it doesn't on first connect" behavior the user wants to avoid.
+
+### Additional candidates surveyed (2026-05-23 extension)
+
+#### 10. DirectPipe (expanded)
+
+- **Type:** Standalone mic-first VST2/VST3 host (JUCE, GPL-3.0)
+- **Latest:** v4.0.3 (Mar 22, 2026); Windows marked **stable**
+- **VST3:** Native; out-of-process scanner with auto: retry + blacklist
+- **System-wide mic:** **Requires virtual cable** for Teams/Zoom/Discord. DirectPipe Receiver (shared-memory VST) works for OBS/DAW hosts only — **not** a meeting-app workaround
+- **Built-in DSP:** Optional Filter + RNNoise + Auto Gain via `[Auto]` button (overlaps with user's chain — use VST slots for TDR instead)
+- **Latency:** WASAPI shared (non-exclusive mic) + ASIO option; Safety Guard limiter at chain end
+- **Setup:** 2/5 — single exe, no installer; still need VB-CABLE or VoiceMeeter for meeting apps
+- **Robustness verdict:** Architecturally modern (drift compensation, panic mute, auto-reconnect on USB unplug). **Insufficient field history** to trust over Wave Link / VoiceMeeter for daily meetings. Good **Phase 4 experiment**, not default Plan B.
+
+#### 11. Kushview Element
+
+- **Type:** Modular graph-based VST/VST3/CLAP/LV2 host (node/patchbay UI)
+- **License & cost:** GPLv3 community build free; Kushview shop sells stable/nightly channel access
+- **Latest:** **v1.0.0** (Feb 12, 2026) — exited long beta; Win64 installer `element-1.0.0-win64.exe`, WinSparkle updates
+- **VST2 / VST3:** Yes (+ CLAP, LV2 on Windows). jBridge 32-bit integration.
+- **System-wide mic:** No — **Element + VB-CABLE** same pattern as Cantabile: graph output → CABLE Input → meeting apps use CABLE Output
+- **Audio I/O:** ASIO, WASAPI, WDM; JACK on Windows/Linux/macOS. Graph routing "audio from anywhere to anywhere" — overkill for a linear mic chain but useful if you later split/monitor branches
+- **Latency:** Driver/buffer dependent; graph adds modest overhead vs linear rack hosts
+- **CPU:** Moderate; modular graph + embedded plugin UIs
+- **Setup difficulty:** 4/5 for mic-only chain (build Audio Input → effect nodes → Audio Output targeting CABLE Input; save graph as template)
+- **Win11 25H2:** v1.0.0 built for current Windows; CMake CI on Win/Mac/Linux; **108 open GitHub issues** — active but not enterprise polish
+- **Maintenance:** Small team (Kushview); dev paused 2022–2023 per their download page; 1.0.0 release suggests renewed momentum
+- **vs Cantabile for this project:**
+
+| | Cantabile Lite | Element 1.0.0 |
+|---|---|---|
+| UI model | Linear song/rack, live-performance focused | Modular nodes / patchbay |
+| VST3 + VST2 | Both | Both + CLAP |
+| Mic chain setup | Straightforward effect rack | More clicks; graph mental model |
+| Live stability rep | Stage musicians, "battle tested" | 1.0.0 new; graph-edge bugs reported in betas |
+| Plugin crash isolation | Standard in-process | Out-of-process scan in betas; in-process at runtime |
+| **Review verdict** | **First benchmark** | **Second benchmark** — worth hands-on if Cantabile + VB-CABLE works but you want CLAP/modular graphs or dislike Cantabile UX |
+
+- **Watch out for:** Complexity tax for a serial voice chain; rnnoise is VST2 — confirm Element loads werman DLL cleanly; beta-era bugs (Audio Router mute, latency reporting during graph edits) may linger in edge cases
+
+#### 12. Virtual Audio Cable (VAC, Eugene Muzychenko)
+
+- **Type:** Paid virtual audio driver (not a VST host)
+- **Role:** Replace VB-CABLE in Tier B setups when free cable glitches persist
+- **Advantages over VB-CABLE:** RT Audio packet mode, clock correction, stream problem icons, configurable buffer sizes, 3 ms default timer period
+- **Robustness verdict:** More tunable than VB-CABLE; still a virtual driver with same Windows-update exposure. Use only if Tier A/B with VB-Audio VAIO is already tuned and still glitches.
+
+#### 13. Pedalboard3 (Project12x fork)
+
+- **Type:** Open-source visual patch-bay VST3 host (fork of abandoned Pedalboard2 / JUCE 1.x)
+- **License & cost:** Free (open source)
+- **Latest:** Active development 2025–2026; "stability and polish" phase per README
+- **VST2 / VST3:** **VST3 only** — rnnoise must be a VST3 build (or use VST2 elsewhere)
+- **System-wide mic:** **Pedalboard3 + VB-CABLE** — Audio Input node → effect chain → Audio Output → CABLE Input
+- **Robustness features:** Out-of-process plugin scanner with timeout; auto-blacklist on crash; glitch-free patch crossfade (Stage Mode) — same *class* of protection as DirectPipe
+- **Latency:** Buffer-configurable; visual canvas adds modest UI overhead
+- **Setup difficulty:** 3/5 — drag-cable graph; familiar if you've used modular synths
+- **Win11 25H2:** Windows 64-bit standalone exe from GitHub Releases
+- **vs Cantabile / Element:**
+
+| | Pedalboard3 | Cantabile | Element |
+|---|---|---|---|
+| VST2 | No | Yes | Yes |
+| UI | Patch canvas | Rack/song | Modular graph |
+| Maturity | Young fork, polishing | Established | 1.0.0 Feb 2026 |
+| **Review verdict** | **Third benchmark** if standardizing on VST3 only | First | Second |
+
+- **Watch out for:** No VST2 — confirm rnnoise VST3 path; smaller community than Cantabile; not mic-specific (general live host)
+
+#### 14. SAVIHost / VSTHost / MiniHost Modular (Hermann Seib ecosystem)
+
+- **SAVIHost 1.43:** VST3 variant exists (`savihost3x64.zip`); loads **one** plugin per exe — impractical for a 5-plugin chain unless scripted
+- **VSTHost 1.57:** Multi-plugin, vintage UI, VST3 support improved but not Cantabile-class
+- **Robustness verdict:** Fine for single-effect tests; **wrong tool** for full TDR chain. Cantabile Lite is strictly better for multi-plugin live hosting.
+
+#### 15. NVIDIA Broadcast (split-job fallback)
+
+- Not a VST host, but relevant to robustness: if the goal is **stability over purity**, running Broadcast for denoise (RTX) + Wave Link for EQ/dynamics removes rnnoise VST fragility entirely. Hybrid Plan B+ already noted; worth elevating if rnnoise VST2 causes host-specific crashes.
+
+### Architecture diagram — robust Tier A vs fragile Tier C
+
+```mermaid
+flowchart LR
+  subgraph tierA ["Tier A — Integrated (preferred)"]
+    Mic1[USB Mic] --> WL[Wave Link 3\nVST3 chain]
+    WL --> VMic1[Wave Link Virtual Mix]
+    VMic1 --> Apps1[Teams / Zoom / Discord]
+  end
+
+  subgraph tierB ["Tier B — Host + VB-CABLE (primary research)"]
+    Mic2[USB Mic] --> Host[Cantabile / Element / Pedalboard3]
+    Host --> VBC[VB-CABLE Input]
+    VBC --> VMic2[CABLE Output]
+    VMic2 --> Apps2[Teams / Zoom / Discord]
+  end
+
+  subgraph tierC ["Tier C — Chained (avoid)"]
+    Mic3[USB Mic] --> Rep[Reaper VST chain]
+    Rep --> VBC[VB-CABLE]
+    VBC --> VM2[VoiceMeeter]
+    VM2 --> VMic3[Another virtual out]
+    VMic3 --> Apps3[Meeting apps]
+  end
+```
+
+---
+
+## VST host comparison — `host + VB-CABLE` pattern
+
+| Host | Ver. (research date) | VST2 | VST3 | CLAP | Linear mic chain | Crash isolation | Maintenance | Hands-on priority |
+|---|---|---|---|---|---|---|---|---|
+| **Cantabile Lite** | 4.x | Yes | Yes | No | Excellent (purpose-built live FX) | In-process | Active (Topten) | **1** |
+| **Element** | 1.0.0 (Feb 2026) | Yes | Yes | Yes | Good (more setup) | Scan OOP; runtime in-process | Small team, 1.0 renewed | **2** |
+| **Pedalboard3** | 2026 active | No | Yes | No | Good (canvas) | OOP scan + blacklist | Fork, polishing | **3** |
+| **DirectPipe** | 4.0.3 (Mar 2026) | Yes | Yes | No | Excellent (mic-native UI) | OOP scan + blacklist | Very new (Feb 2026) | **4** |
+| **Reaper** | 7.x | Yes | Yes | Yes | Excellent (DAW) | In-process | Excellent (Cockos) | Reference only |
+| **VSTHost** | 1.57 | Yes | Partial | No | Poor (vintage UI) | In-process | Hermann Seib, slow | Skip |
+| **Wave Link 3** | 3.0 | Yes | Yes | No | N/A (integrated, no VB-CABLE) | Closed source | Elgato, active | Separate track |
+
+---
+
 ## Open Questions
 
-- Does **rnnoise** still ship a working VST3 build in 2026, or only VST2? (Affects whether Cantabile / Wave Link / Reaper can run it; for VST2-only, all three still work, just via VST2.)
+- **rnnoise VST3 on Win11 25H2:** does werman VST3 from v1.10 load and match VST2 quality in Cantabile / Wave Link? (VST3 exists in release; Windows testing is thinner than VST2+APO.)
+- **Element 1.0.0:** does a minimal `Audio In → 5× VST → Audio Out (VB-CABLE)` graph run stable for 30+ min with TDR VST3 + rnnoise (VST3 or VST2)?
+- **Pedalboard3:** full VST3 chain including rnnoise VST3 — PDC/latency reporting on Windows?
 - Does VoiceMeeter's Insert ASIO driver still have known issues with the host crashing on first connect, or has the Dec 2025 update improved this?
-- Is **DirectPipe** mature enough by 2026-Q2 to displace the VoiceMeeter+Cantabile combo? It's architecturally cleaner.
+- Is **DirectPipe** mature enough by 2026-Q2 to displace Wave Link 3? It's architecturally cleaner but unproven at scale.
 - Are there current TDR-specific compatibility issues with any of these hosts? (Tokyo Dawn plugins are generally rock-solid VST3 — but worth a sanity check.)
 - For 25H2 specifically, has VB-Audio published a compatibility statement post the April/May 2026 cumulative updates?
+- **Wave Link 3 on M-Track Solo without Elgato hardware:** does the third-party mic path expose the same 48 kHz lock as Wave devices, or can Windows/Wave Link silently negotiate 96 kHz?
+- **DirectPipe + full TDR chain:** does the out-of-process scanner handle 5 sequential TDR VST3 plugins without latency-reporting issues?
 
 ---
 
@@ -213,3 +502,15 @@ User's hard requirements: (a) hosts **VST3** (for TDR), (b) hosts rnnoise (VST2)
 20. GitHub — rse/audio-setup audio-products.md (Sonar product positioning, VST host taxonomy): https://github.com/rse/audio-setup/blob/master/audio-products.md
 21. Trustpilot — HoRNet Plugins reviews (DoIn installer issues on Windows): https://www.trustpilot.com/review/hornetplugins.com
 22. Windows Forum — Evaluating the Multiple APO Effect Pack on Windows 11: https://windowsforum.com/threads/system-wide-audio-apos-evaluating-the-multiple-apo-effect-pack-on-windows-11.396483/
+23. VoiceMeeter.com — Quick Tips: Stutters, Crackling Sound, Robot Voice: https://voicemeeter.com/quick-tips-stutters-crackling-sound-robot-voice/
+24. VB-Audio Forums — Audio Choppy when using Virtual Cables (sample rate / latency tuning): https://forum.vb-audio.com/viewtopic.php?t=1563
+25. VB-Audio Forums — Update Windows 11 24H2 (driver store / pnputil cleanup): https://forum.vb-audio.com/viewtopic.php?t=1928
+26. Microsoft Q&A — Windows 11 24H2 Elgato Wave Link virtual audio devices not showing: https://learn.microsoft.com/en-us/answers/questions/5529586/windows-11-24h2-elgato-wave-link-virtual-audio-dev
+27. Elgato — Wave Link 3.0 Software Overview (virtual mixes, VST3, no hardware required): https://www.elgato.com/uk/en/explorer/products/wave/wave-link-3-0-software-overview/
+28. Virtual Audio Cable — Release history (RT Audio, buffer tuning): https://vac.muzychenko.net/en/history.htm
+29. GitHub — kushview/element v1.0.0 release (Feb 2026): https://github.com/kushview/element/releases/tag/1.0.0
+30. Kushview — Element v1.0.0 announcement: https://kushview.net/article/element-v1-0-0/
+31. GitHub — Project12x/Pedalboard3 (VST3 host, crash-isolated scanner): https://github.com/Project12x/Pedalboard3
+32. GitHub — LiveTrack-X/DirectPipe v4.0.3 release (Mar 2026): https://github.com/LiveTrack-X/DirectPipe/releases/latest
+33. VB-Audio — VB-CABLE product page ("VB-CABLE Technology"): https://vb-audio.com/Cable/
+34. VB-Audio — VB-CABLE reference manual (CABLE Input/Output routing): https://vb-audio.com/Cable/VBCABLE_ReferenceManual.pdf

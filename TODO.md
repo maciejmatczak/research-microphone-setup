@@ -70,8 +70,21 @@ Goal: execute the plan on the actual machine, capture deviations.
 
 ---
 
+## Phase 1.5 — Alternative stack bench (parallel, user-driven)
+
+Goal: compare user-mode stacks against APO maintenance risk. Pattern: **VST host + VB-CABLE** (or Wave Link integrated).
+
+- [ ] **1.5a Cantabile Lite + VB-CABLE** — baseline host+cable stack
+- [ ] **1.5b Element 1.0.0 + VB-CABLE** — modular host alternative
+- [ ] **1.5c Pedalboard3 + VB-CABLE** — VST3-only, crash-isolated scanner
+- [ ] **1.5d DirectPipe + VB-CABLE** — mic-native host (optional)
+- [ ] **1.5e Wave Link 3** — integrated stack (no Cantabile)
+- [ ] Document results back into `research/research-audio-software-landscape-2026-05-23.md` and `notes/apps/`
+
+---
+
 ## Deferred / conditional
 
-- **Fallback host research** (VoiceMeeter / Wave Link / Sonar deep dive) — only if APO fails in Phase 4
+- **Equalizer APO bring-up** — parallel track; not blocked on 1.5
 - **Wider plugin evaluation** (Analog Obsession, Voxengo, ReaPlugs, etc.) — only if TDR + rnnoise prove insufficient after Phase 4
 - **Acoustic treatment** (room reflections, desk reflections, mic shock mount, pop filter) — out of scope for software-focused research, but flag if it materially affects results

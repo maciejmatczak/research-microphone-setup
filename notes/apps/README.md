@@ -1,10 +1,10 @@
 # Apps — Host & Routing Software
 
-Notes on the specific audio host applications we install and configure. Cross-cutting comparison lives in [`../audio/software-landscape.md`](../audio/software-landscape.md); this folder is per-app deep notes.
+Per-app notes and the cross-stack comparison for Windows voice processing.
 
 | File | Purpose |
 |---|---|
-| [`equalizer-apo.md`](./equalizer-apo.md) | Equalizer APO — our primary host. Install, config, VST loading, Win11 25H2 specifics |
-| [`software-landscape.md`](./software-landscape.md) | Shallow survey of VST host / routing alternatives (VoiceMeeter, Cantabile, Wave Link, Sonar, others) — fallback reference |
+| [`software-landscape.md`](./software-landscape.md) | Architecture families and stack comparison (APO, Wave Link, host+cable, VoiceMeeter, …) |
+| [`equalizer-apo.md`](./equalizer-apo.md) | Equalizer APO — install, `config.txt`, VST loading, Win11 specifics |
 
-*(Future: add per-app deep notes only if we adopt a fallback host like VoiceMeeter.)*
+*(Add per-app deep notes here when a stack is adopted for daily use — e.g. `cantabile.md`, `wave-link.md`.)*
