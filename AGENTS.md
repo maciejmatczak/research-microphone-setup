@@ -14,6 +14,13 @@ Research and knowledge-gathering for a *Microphone setup* topic.
 
 ## Notes
 
-- use the `notes/` folder to store the notes
-- the notes should be a markdown file
-- file name should be the date and the topic in the format of `notes-<topic>-YYYY-MM-DD.md`
+- use the `notes/` folder to store curated, reader-friendly reference notes synthesized from `research/` reports
+- notes are markdown files with **stable, descriptive filenames** (e.g. `hardware.md`, `signal-chain.md`, `tdr-nova.md`) — *not* dated
+- notes are intended to be revised over time, not snapshots; the date convention belongs to `research/`, not here
+- structure: top-level `notes/README.md` is the index; group related notes into subfolders (e.g. `audio/`, `apps/`, `vst-plugins/`) only when there are 3+ related files; each subfolder has its own `README.md`
+- see `notes/README.md` for the current layout
+
+## Plan & status
+
+- top-level `TODO.md` holds the phased research & implementation plan with checkboxes
+- top-level `README.md` holds the repo overview and current status
