@@ -22,10 +22,10 @@ Curated reference knowledge synthesized from `research/` reports. Reader-friendl
 1. [`audio/fundamentals.md`](./audio/fundamentals.md) — concepts you need before touching anything
 2. [`audio/signal-chain.md`](./audio/signal-chain.md) — the whole picture (why each stage exists)
 3. [`hardware.md`](./hardware.md) — get the analog side right *before* software
-4. [`apps/software-landscape.md`](./apps/software-landscape.md) — pick an audio stack; then the matching app note (e.g. [`equalizer-apo.md`](./apps/equalizer-apo.md))
+4. [`apps/software-landscape.md`](./apps/software-landscape.md) — compare architecture choices before installing apps; then read the matching app note when Phase 3 adds it
 5. [`vst-plugins/`](./vst-plugins/) — per-plugin tuning (read in chain order, see `audio/signal-chain.md`)
 6. [`implementation-plan.md`](./implementation-plan.md) — execute the checklist
 
 ## Status
 
-Scaffold only. All files are placeholders pending Phase 1+ research. See [`../TODO.md`](../TODO.md).
+Phase 2 architecture synthesis is complete. The software landscape now reflects the refreshed app research; app-specific notes are still pending Phase 3. See [`../TODO.md`](../TODO.md).

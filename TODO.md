@@ -85,28 +85,28 @@ Research acceptance criteria:
 
 Goal: turn the refreshed research into a concise architecture-first landscape.
 
-- [ ] Rewrite `notes/apps/software-landscape.md` as the reader-friendly architecture decision note.
-- [ ] Restructure `research/research-audio-software-landscape-2026-05-23.md` to match the same architecture-first model, or replace it with a new dated landscape report if rewriting becomes messy.
-- [ ] Build a scorecard with qualitative values (`high`, `medium`, `low`, `unknown`) for:
-  - [ ] stability / maintainability,
-  - [ ] daily operability and auto-start,
-  - [ ] failure visibility,
-  - [ ] footprint,
-  - [ ] community proof,
-  - [ ] call latency,
-  - [ ] tuning workflow,
-  - [ ] processing quality,
-  - [ ] plugin flexibility.
-- [ ] Update `notes/apps/README.md` and `notes/README.md` if their reading order or descriptions are stale.
+- [x] Rewrite `notes/apps/software-landscape.md` as the reader-friendly architecture decision note.
+- [x] Replace the old app-by-app landscape with a new architecture-first report: `research/research-windows-microphone-software-architecture-2026-05-23.md`.
+- [x] Build a scorecard with qualitative values (`high`, `medium`, `low`, `unknown`) for:
+  - [x] stability / maintainability,
+  - [x] daily operability and auto-start,
+  - [x] failure visibility,
+  - [x] footprint,
+  - [x] community proof,
+  - [x] call latency,
+  - [x] tuning workflow,
+  - [x] processing quality,
+  - [x] plugin flexibility.
+- [x] Update `notes/apps/README.md` and `notes/README.md` if their reading order or descriptions are stale.
 
 Synthesis acceptance criteria:
 
-- [ ] Equalizer APO, Wave Link 3, VoiceMeeter Potato, and VST host + VB-CABLE appear at the same architecture level.
-- [ ] Cantabile and Element appear as candidates inside VST host + VB-CABLE, not as separate architectures.
-- [ ] DirectPipe is marked emerging.
-- [ ] Pedalboard3 is marked conditional until legitimacy and rnnoise VST3 are proven.
-- [ ] Reaper / full DAWs and old hosts are explicitly out of scope for daily use.
-- [ ] Integrated and mixer stacks are judged as complete products, not only by VST support.
+- [x] Equalizer APO, Wave Link 3, VoiceMeeter Potato, and VST host + VB-CABLE appear at the same architecture level.
+- [x] Cantabile and Element appear as candidates inside VST host + VB-CABLE, not as separate architectures.
+- [x] DirectPipe is marked emerging.
+- [x] Pedalboard3 is marked conditional until legitimacy and rnnoise VST3 are proven.
+- [x] Reaper / full DAWs and old hosts are explicitly out of scope for daily use.
+- [x] Integrated and mixer stacks are judged as complete products, not only by VST support.
 
 ---
 

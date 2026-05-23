@@ -1,94 +1,134 @@
-# Audio Software Landscape (Windows)
+# Windows Microphone Software Landscape
 
-Compares **how** to run a multi-stage voice VST chain on Win11 25H2 and expose the result to meeting apps (Teams, Zoom, Discord). It does not pick plugins — stage order and plugin choices live in [`../audio/signal-chain.md`](../audio/signal-chain.md).
+This note compares architecture choices for a normal Windows meeting microphone setup:
 
-**Typical processing stages** (what any stack must be able to host in series):
+`mic -> denoise -> EQ -> compressor -> de-esser / dynamic EQ -> limiter -> Teams / Zoom / Discord`
 
-`mic → denoise → EQ (HPF, tonal shaping) → compressor → de-esser → limiter → output → app`
+The important question is not "which app has the longest feature list?" It is: **where does processing run, and what microphone device does the call app see?**
 
-Hosts differ in *where* that chain runs and *how* apps see the result, not in what each stage is for.
+Deep research: [`../../research/research-windows-microphone-software-architecture-2026-05-23.md`](../../research/research-windows-microphone-software-architecture-2026-05-23.md).
 
-Deeper tool-by-tool survey: [`../../research/research-audio-software-landscape-2026-05-23.md`](../../research/research-audio-software-landscape-2026-05-23.md).
+## Short Answer
 
----
+Start hands-on testing with **Wave Link 3** and **VST host + VB-CABLE**. They are the two most plausible daily setups for a human who wants good processing without running a full studio environment.
 
-## Architecture families
+Wave Link 3 is the simplest integrated product: one app, visible routing, VST3 effects, startup controls, and its own virtual outputs. Its risk is Wave Link 3's young maturity and dependence on Elgato's virtual driver behavior after Windows updates.
 
-Every approach must answer: where does the VST chain run, and how does the meeting app receive the result?
+VST host + VB-CABLE is the most flexible plugin architecture: choose a real host, run the chain, and expose `CABLE Output` as the microphone. Its risk is daily operability: the host must auto-start, load the right session, restore devices, and make failure obvious.
 
-| Family | How it works | Virtual mic? | Typical latency |
+Keep **VoiceMeeter Potato** as a secondary option when multi-source mixing matters. Keep **Equalizer APO** as a low-latency fallback, not the first daily choice, because failure can be silent after Windows or driver changes.
+
+## Architecture Choices
+
+| Architecture | Main example | How meeting apps receive audio | Fit |
 |---|---|---|---|
-| **Kernel APO** | DSP hooks the capture device inside the Windows audio engine | No — apps use the same physical mic device; APO processes before user-mode | Lowest (&lt;5 ms typical) |
-| **Integrated mixer + host** | One app captures the mic, runs VSTs, exposes its own virtual recording device | Yes — app-owned driver (e.g. Wave Link mix) | Low–moderate |
-| **VST host + virtual cable** | Standalone host runs the chain; output goes to a virtual playback endpoint whose paired recording endpoint is the “mic” | Yes — VB-CABLE (or similar) | Moderate |
-| **VST host + virtual mixer** | Host feeds a mixer strip; mixer’s virtual output is the mic (Insert ASIO or hardware input routing) | Yes — VoiceMeeter VAIO | Moderate; more moving parts |
-| **DAW + virtual cable** | Same as host + cable, with a full DAW as the host | Yes | Moderate; heaviest UX |
+| **Integrated audio stack** | Wave Link 3 | App-owned virtual mix / virtual mic | Best first trial for simple daily operation |
+| **VST host + VB-CABLE** | Cantabile or Element into VB-CABLE | `CABLE Output` recording device | Best first trial for plugin control |
+| **Virtual mixer stack** | VoiceMeeter Potato | VoiceMeeter VAIO / B1-B3 output | Good when routing and mixing matter |
+| **Kernel APO** | Equalizer APO | Same physical mic endpoint | Good latency, weak visibility |
+| **Emerging mic-specific tool** | DirectPipe | Usually VB-CABLE for meeting apps | Promising, not proven |
+| **Conditional VST3-only host** | Pedalboard3 | VB-CABLE if used | Lab-only until packaging and rnnoise VST3 are proven |
+
+Full DAWs such as Reaper are out of scope for daily use here. They are excellent reference hosts, but they are too broad for a one-mic meeting stack. Old or minimal hosts such as VSTHost, SAVIHost, and MiniHost are also out of scope unless a very specific test requires them.
+
+## How Each Choice Works
+
+### Integrated Audio Stack
+
+Wave Link 3 captures the mic, runs effects, mixes sources, and exposes virtual outputs in one product.
 
 ```text
-Kernel APO:
-  Mic → [Windows capture + VST chain] → apps (same device name)
-
-Integrated (e.g. Wave Link 3):
-  Mic → [app: VST chain] → virtual mix → apps
-
-Host + VB-CABLE:
-  Mic → [VST host] → CABLE Input ══ CABLE Output → apps
+Mic / interface -> Wave Link input -> effects -> Wave Link virtual mix -> meeting app
 ```
 
-Meeting apps cannot load VSTs themselves — they only pick a **recording device**. Architectures that are not kernel APO therefore need a virtual recording endpoint (or an app-specific integration like OBS + DirectPipe Receiver).
+This is the most human-readable shape. It has a visible mixer, meters, effects per input, Sound Check, startup options, logs, default-device locks, and a repair-driver path. It also works with third-party mics and interfaces, not only Elgato hardware.
 
----
+The trade-off is control and maturity. Wave Link 3 is newer than the older routing tools, current Windows support emphasizes VST3, ASIO is not supported, and virtual endpoints still need to survive reboot, sleep, USB reconnect, and Windows updates.
 
-## Stacks at a glance
+### VST Host + VB-CABLE
 
-| Stack | Architecture | VST host | Virtual output | VST2 | VST3 |
-|---|---|---|---|---|---|
-| [Equalizer APO](./equalizer-apo.md) | Kernel APO | APO built-in loader | None (same capture device) | Yes | No native VST3 in 1.4 |
-| **Wave Link 3** | Integrated | Built-in | Wave Link virtual mix | Yes | Yes |
-| **Cantabile Lite + VB-CABLE** | Host + cable | Cantabile | CABLE Output | Yes | Yes |
-| **Element + VB-CABLE** | Host + cable | Element 1.0+ | CABLE Output | Yes | Yes (+ CLAP) |
-| **Pedalboard3 + VB-CABLE** | Host + cable | Pedalboard3 | CABLE Output | No | Yes |
-| **DirectPipe + VB-CABLE** | Host + cable | DirectPipe | CABLE Output (+ Receiver for OBS/DAW only) | Yes | Yes |
-| **VoiceMeeter + Cantabile (Insert)** | Host + mixer | Cantabile via Insert ASIO | VoiceMeeter Out (VAIO) | Yes | Yes |
-| **Reaper + VB-CABLE** | DAW + cable | Reaper | CABLE Output | Yes | Yes (+ CLAP) |
+A standalone host runs the voice chain. VB-CABLE turns the processed output into a normal Windows recording device.
 
-**Not in scope:** SteelSeries Sonar (no user VSTs), SAVIHost (one plugin per process).
+```text
+Mic / interface -> VST host -> CABLE Input -> CABLE Output -> meeting app
+```
 
-**Format note:** A stack that only supports VST3 cannot host VST2-only plugins; mixed VST2+VST3 chains need a host that loads both (or an all-VST3 plugin set). See [`../audio/signal-chain.md`](../audio/signal-chain.md) for which formats our chosen plugins use.
+This is the most plugin-flexible shape. The cable is narrow infrastructure; the host does the important work: plugin loading, bypass, metering, presets, session restore, and tuning.
 
----
+The architecture is only daily-ready if the chosen host behaves like an appliance. It must start at login, load the exact session, find the mic and `CABLE Input`, start the audio engine, and show clearly when the chain is dead or bypassed.
 
-## Virtual audio (VB-CABLE and VoiceMeeter VAIO)
+Host candidates:
 
-VB-CABLE and VoiceMeeter’s VAIO ports use the same **VB-Audio virtual driver** technology. They share the same tuning concerns (sample rate alignment — often 48 kHz for voice — `VBCABLE_ControlPanel` latency, exclusive mode, Win11 driver-store quirks after feature updates).
+| Candidate | Status | Why |
+|---|---|---|
+| **Cantabile** | First host to bench | Mature Windows live host, strong meters and diagnostics, VST2/VST3 support, command-line session loading. Main concern: its WASAPI support is output-only, so the input/output route may need ASIO or bridge glue. |
+| **Element** | Second host to bench | Modern graph host with VST/VST3/CLAP support and reusable sessions. Main concern: fresh v1.0 maturity, scanner issues, and Windows/VB-CABLE device reports. |
+| **DirectPipe** | Emerging trial | Purpose-built mic processor with VST2/VST3, meters, panic mute, presets, logs, and auto-start. Main concern: tiny public adoption and still needs VB-CABLE for meeting apps. |
+| **Pedalboard3** | Conditional lab candidate | VST3-only visual host. Do not advance until packaged Windows releases and rnnoise VST3 behavior are proven. |
 
-| Endpoint | Role |
-|---|---|
-| **CABLE Input** (playback) | Where the VST host sends processed audio |
-| **CABLE Output** (recording) | What meeting apps select as the microphone |
-| **VoiceMeeter Out / B1** | Mixer-owned virtual mic; no separate VB-CABLE package required |
+### Virtual Mixer Stack
 
-Avoid chaining multiple virtual devices in series (e.g. host → VB-CABLE → VoiceMeeter → another cable) unless you need the extra routing — each hop adds buffer and clock-mismatch risk.
+VoiceMeeter Potato is a maintained virtual mixer with built-in gate, compressor, denoiser, EQ, C5 multiband processing, meters, recorder, startup options, and VAIO virtual outputs.
 
----
+```text
+Mic -> VoiceMeeter strip processing -> B1 / VAIO output -> meeting app
+```
 
-## Host + VB-CABLE candidates
+This is a complete product, not just a VST-support question. For a basic meeting voice chain, Potato can stand on its own if its built-in DSP sounds good enough. It becomes more attractive when the setup also needs game/browser/music/chat routing.
 
-Standalone hosts compared for the `host → CABLE Input → CABLE Output` pattern:
+The trade-off is complexity. Potato does not host VSTs natively. Pairing it with Cantabile or another host through Insert ASIO changes the architecture into a two-app bridge stack. That is powerful, but it adds startup, routing, sync, and failure modes.
 
-| Host | VST2 | VST3 | Notes |
-|---|---|---|---|
-| Cantabile Lite | Yes | Yes | Linear live rack |
-| Element | Yes | Yes | Modular graph; v1.0.0 (Feb 2026) |
-| Pedalboard3 | No | Yes | VST3-only |
-| DirectPipe | Yes | Yes | Mic-focused UI; newer project |
-| Reaper | Yes | Yes | Reference reliability; heavy for meetings-only |
+### Kernel APO
 
----
+Equalizer APO hooks the capture device inside the Windows audio engine.
 
-## See also
+```text
+Mic endpoint -> Equalizer APO processing -> same mic endpoint -> meeting app
+```
 
-- [`../audio/signal-chain.md`](../audio/signal-chain.md) — stage order and plugin mapping
-- [`equalizer-apo.md`](./equalizer-apo.md) — Equalizer APO install and `config.txt`
-- [`../../research/research-audio-software-landscape-2026-05-23.md`](../../research/research-audio-software-landscape-2026-05-23.md) — full comparison, sources, bench notes
-- [`../../TODO.md`](../../TODO.md) — phased plan
+This is elegant when it works. Apps keep using the real microphone. There is no virtual mic, no visible host, and very little added latency or footprint.
+
+The daily-use problem is observability. If a Windows update, driver change, app-specific capture mode, or VST problem bypasses processing, the meeting app still sees the same mic. The failure can be silent unless the user performs a before-call recording or opens APO tools.
+
+## Scorecard
+
+Values are qualitative: `high`, `medium`, `low`, or `unknown`.
+
+| Architecture | Stability / maintainability | Daily operability | Failure visibility | Footprint | Community proof | Call latency | Tuning workflow | Processing quality | Plugin flexibility |
+|---|---|---|---|---|---|---|---|---|---|
+| **Wave Link 3** | medium | high | medium | medium | medium | medium | high | medium | medium |
+| **VST host + VB-CABLE** | medium | medium | medium | high | medium | medium | high | high | high |
+| **VoiceMeeter Potato** | medium | medium | medium | medium | high | medium | medium | medium | low |
+| **Equalizer APO** | medium-low | medium | low | high | medium | high | medium-low | high | low-medium |
+| **DirectPipe** | unknown | medium | medium-high | unknown | low | medium | high | medium | high |
+| **Pedalboard3** | low | unknown | medium | unknown | low | unknown | medium-high | high if chain loads | low-medium |
+
+## Practical Reading
+
+Use this order for evaluation:
+
+1. Test **Wave Link 3** if the goal is the easiest visible daily app.
+2. Test **VST host + VB-CABLE** if exact plugin control matters more than one-app simplicity.
+3. Within host+cable, test **Cantabile** first and **Element** second.
+4. Try **VoiceMeeter Potato** if routing/mixing matters or if its built-in DSP is enough.
+5. Keep **Equalizer APO** as the low-latency fallback.
+6. Try **DirectPipe** only as an emerging mic-specific experiment.
+7. Skip **Pedalboard3** until it has normal Windows release packaging and rnnoise VST3 proof.
+
+## What To Validate Before Choosing
+
+Any candidate must pass the same daily test:
+
+- It starts after login without prompts.
+- It restores the physical mic and processed output route.
+- It makes input, output, bypass, and failure states visible before a call.
+- Teams, Zoom, Discord, and a recorder can capture the processed mic.
+- It survives reboot, sleep/resume, USB reconnect, and a 30-minute call-like idle test.
+- It runs at one consistent sample rate, preferably 48 kHz, without crackle or robotic audio.
+
+## See Also
+
+- [`../audio/signal-chain.md`](../audio/signal-chain.md) - stage order and plugin mapping.
+- [`equalizer-apo.md`](./equalizer-apo.md) - current Equalizer APO note.
+- [`../../research/research-windows-microphone-software-architecture-2026-05-23.md`](../../research/research-windows-microphone-software-architecture-2026-05-23.md) - full architecture synthesis with sources.
+- [`../../TODO.md`](../../TODO.md) - phased plan.
