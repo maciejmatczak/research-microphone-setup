@@ -88,3 +88,4 @@ Goal: compare user-mode stacks against APO maintenance risk. Pattern: **VST host
 - **Equalizer APO bring-up** — parallel track; not blocked on 1.5
 - **Wider plugin evaluation** (Analog Obsession, Voxengo, ReaPlugs, etc.) — only if TDR + rnnoise prove insufficient after Phase 4
 - **Acoustic treatment** (room reflections, desk reflections, mic shock mount, pop filter) — out of scope for software-focused research, but flag if it materially affects results
+- [ ] **mic-positioning. Microphone positioning** — Research distance, height, angle, plosive control, and setup consistency using the JustAskJimVO article as the seed source: https://justaskjimvo.studio/well-positioned-microphone/
