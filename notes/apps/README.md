@@ -5,5 +5,6 @@ Notes on the specific audio host applications we install and configure. Cross-cu
 | File | Purpose |
 |---|---|
 | [`equalizer-apo.md`](./equalizer-apo.md) | Equalizer APO — our primary host. Install, config, VST loading, Win11 25H2 specifics |
+| [`software-landscape.md`](./software-landscape.md) | Shallow survey of VST host / routing alternatives (VoiceMeeter, Cantabile, Wave Link, Sonar, others) — fallback reference |
 
 *(Future: add per-app deep notes only if we adopt a fallback host like VoiceMeeter.)*

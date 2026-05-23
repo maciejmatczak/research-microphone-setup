@@ -8,24 +8,26 @@ Phased plan, executed top-to-bottom. Each phase has clear deliverables and unblo
 
 Goal: build the conceptual map. Confirm/refine the plugin list and chain order before deep dives.
 
-- [ ] **1a. Equalizer APO**
-  - Research report: `research/research-equalizer-apo-YYYY-MM-DD.md`
-  - Covers: install on Win11 25H2, `config.txt` syntax, VST loading (`VSTPlugin:`), capture-device selection, common gotchas, troubleshooting if APO fails to load
-  - Output: populates `notes/apps/equalizer-apo.md`
-- [ ] **1b. Voice signal chain**
-  - Research report: `research/research-voice-signal-chain-YYYY-MM-DD.md`
-  - Covers: canonical stages (HPF → gate → de-esser → compressor → EQ → limiter), purpose of each stage, recommended order, where rnnoise fits (replaces gate? sits before/after compressor?), whether a final brick-wall limiter is needed
-  - Output: populates `notes/audio/signal-chain.md`, confirms/revises plugin list
-- [ ] **1c. Audio software landscape**
-  - Research report: `research/research-audio-software-landscape-YYYY-MM-DD.md`
-  - Covers (shallow survey only): Equalizer APO, VoiceMeeter Banana/Potato, Elgato Wave Link, SteelSeries Sonar, Cantabile, Hornet VST Host, others
-  - Output: populates `notes/audio/software-landscape.md`. Reference doc for if-APO-fails fallback.
-- [ ] **1d. Hardware**
-  - Research report: `research/research-hardware-mtrack-xm8500-YYYY-MM-DD.md`
-  - Covers: M-Track Solo gain staging, USB driver, monitor mix; XM8500 polar pattern, proximity effect, placement, plosive/wind handling; XLR + phantom power (XM8500 is dynamic, no phantom needed)
-  - Output: populates `notes/hardware.md`
+- [x] **1a. Equalizer APO** ✓ `research/research-equalizer-apo-2026-05-23.md`
+  - **Result:** APO works on Win11 25H2 capture devices (high confidence; 25H2 is just an enablement-package delta on 24H2). **No native VST3** in APO 1.4 — use **TDR VST2 64-bit builds** + werman rnnoise VST2 mono DLL. Critical install step: click device name white-on-blue in Configurator's Connector column *before* "Install as" becomes editable; may need to cycle SFX/EFX → SFX/MFX → LFX/GFX with reboot. Windows feature updates wipe APO registration — re-open Configurator after each.
+- [x] **1b. Voice signal chain** ✓ `research/research-voice-signal-chain-2026-05-23.md`
+  - **Result:** final chain is `mic → rnnoise → Nova #1 (HPF+EQ) → Kotelnikov → Nova #2 (de-ess+air) → Limiter 6 GE → app`. Two Nova instances confirmed. rnnoise at very front. Final limiter recommended (cheap insurance for VoIP codec safety).
+- [x] **1c. Audio software landscape** ✓ `research/research-audio-software-landscape-2026-05-23.md` → `notes/apps/software-landscape.md`
+  - **Result:** if APO fails on 25H2 → **Plan B is VoiceMeeter Banana + Cantabile Lite** (VST3 via Insert ASIO). Plan C is Elgato Wave Link 3 (easiest). **Avoid SteelSeries Sonar** (not a VST host). Standardize on TDR **VST3** builds — supported by every fallback.
+- [x] **1d. Hardware** ✓ `research/research-hardware-mtrack-xm8500-2026-05-23.md`
+  - **Result:** Solo's preamp adequate for XM8500 at ~10 cm (no Cloudlifter needed). Use **M-Audio driver 1.0.3** on Win11 (not 1.0.4 — breaks 32-bit ASIO). Solo is 16-bit / 48 kHz max. Target peaks at −12 dBFS, gain knob ~11–1 o'clock. Pop filter required (XM8500's built-in foam is weak). Phantom OFF. XM8500 has a ~10 dB peak at 4 kHz to tame in EQ.
 
-**Phase 1 exit criteria:** plugin list confirmed; chain order documented; APO install path known.
+**Phase 1 exit criteria:** plugin list confirmed; chain order documented; APO install path known. ✓ **PHASE 1 COMPLETE.**
+
+### Phase 1 consolidated decisions
+
+- **Host:** Equalizer APO (latest 1.4) on the M-Track Solo capture device
+- **Plugin format:** **VST2 64-bit** (APO has no native VST3; TDR ships VST2)
+- **Final chain order:** `mic → rnnoise → TDR Nova #1 (HPF+EQ) → TDR Kotelnikov → TDR Nova #2 (de-ess+air) → TDR Limiter 6 GE → app`
+- **Sample rate:** 48 kHz everywhere (rnnoise native rate; Solo's max)
+- **Bit depth:** 16-bit (Solo max — fine for voice)
+- **Gain target:** peaks at −12 dBFS, gain knob ~11–1 o'clock, phantom OFF, pop filter ON
+- **Fallback (deferred):** VoiceMeeter Banana + Cantabile Lite if `audiodg.exe` crashes recur
 
 ---
 
