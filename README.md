@@ -13,7 +13,7 @@ Curated research and notes for setting up a dynamic-mic voice chain on Windows f
 - **First architecture trials:** Wave Link 3 and VST host + VB-CABLE
 - **Host candidates:** Cantabile first, Element second; DirectPipe as an emerging trial; Pedalboard3 as a lab-only conditional candidate
 - **Fallback:** Equalizer APO for low-latency, low-footprint testing when weak failure visibility is acceptable
-- **Target chain:** rnnoise -> TDR Nova -> TDR Kotelnikov -> TDR Nova -> TDR Limiter 6 GE
+- **Target chain:** rnnoise → TDR Nova → TDR Kotelnikov @ 48 kHz (no dedicated limiter)
 
 ## Repository layout
 

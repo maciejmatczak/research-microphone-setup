@@ -28,4 +28,4 @@ Curated reference knowledge synthesized from `research/` reports. Reader-friendl
 
 ## Status
 
-Phase 3 app synthesis is complete. The software landscape links to dedicated notes for the serious, emerging, and conditional app candidates. See [`../TODO.md`](../TODO.md).
+Phase 3 app synthesis is complete. Phase 4 plugin/signal-chain notes are complete (`audio/signal-chain.md`, `vst-plugins/*`). App notes may still show older chain strings until Phase 5 sync. See [`../TODO.md`](../TODO.md).

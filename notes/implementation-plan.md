@@ -34,28 +34,23 @@ Section 1 below is the checklist (2-level deep). Section 2 below is the elaborat
 - [ ] Install TDR Nova (VST3 → APO's VST plugins folder)
 - [ ] Install TDR Kotelnikov
 - [ ] Install rnnoise VST wrapper
-- [ ] Install TDR Limiter 6 GE *(if Phase 1 confirms needed)*
-
 ### 5. Chain configuration
 
-- [ ] Open APO `config.txt` for the M-Track capture device
-- [ ] Add `VSTPlugin:` lines in chain order *(exact order TBD by Phase 1b research)*
-- [ ] Save, reload APO
+- [ ] Load plugins in host in chain order: **rnnoise → TDR Nova → TDR Kotelnikov** (see `audio/signal-chain.md`)
+- [ ] Confirm **48 kHz** on interface and processing path
 
 ### 6. Plugin tuning
 
-- [ ] TDR Nova #1 (HPF + static EQ): tune per `vst-plugins/tdr-nova.md`
-- [ ] TDR Kotelnikov (compressor): tune per `vst-plugins/tdr-kotelnikov.md`
-- [ ] TDR Nova #2 (dynamic de-esser): tune per `vst-plugins/tdr-nova.md`
 - [ ] rnnoise (denoise): tune per `vst-plugins/rnnoise.md`
-- [ ] TDR Limiter 6 GE (brick-wall): tune per `vst-plugins/tdr-limiter-6-ge.md`
+- [ ] TDR Nova (HPF + EQ + de-esser): tune per `vst-plugins/tdr-nova.md`
+- [ ] TDR Kotelnikov (compressor): tune per `vst-plugins/tdr-kotelnikov.md`
 
 ### 7. Verification
 
 - [ ] Test in voice meter (Windows Sound → Recording → device → Listen)
 - [ ] Test in Discord / Teams / Zoom call
 - [ ] Record a short sample, check loudness (~-16 LUFS for voice), no clipping
-- [ ] Stress-test: laugh, cough, type loudly — confirm limiter catches peaks
+- [ ] Stress-test: laugh, cough, type loudly — peaks stay ~−6 to −3 dBFS (compressor only; no limiter)
 - [ ] Confirm CPU usage acceptable
 
 ---

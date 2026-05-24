@@ -12,15 +12,20 @@ Per-plugin tutorial-style notes. Each note follows the same shape so you can re-
 6. **Common mistakes** — symptom → likely cause
 7. **References** — research report citation, source links
 
-## Plugins
+## Plugins (chain order)
 
 | File | Plugin | Role |
 |---|---|---|
-| [`tdr-nova.md`](./tdr-nova.md) | TDR Nova | HPF + static EQ + dynamic de-essing |
-| [`tdr-kotelnikov.md`](./tdr-kotelnikov.md) | TDR Kotelnikov | Broadband compressor |
-| [`rnnoise.md`](./rnnoise.md) | xiph/rnnoise (VST wrapper) | ML-based denoise / gate replacement |
-| [`tdr-limiter-6-ge.md`](./tdr-limiter-6-ge.md) | TDR Limiter 6 GE | Brick-wall limiter *(tentative — confirmed/dropped by Phase 1b)* |
+| [`rnnoise.md`](./rnnoise.md) | xiph/rnnoise (werman VST) | ML denoise / gate replacement |
+| [`tdr-nova.md`](./tdr-nova.md) | TDR Nova | HPF + static EQ + de-esser (one instance, pre-compressor) |
+| [`tdr-kotelnikov.md`](./tdr-kotelnikov.md) | TDR Kotelnikov | Broadband compressor; final dynamics stage |
 
 ## Chain order
 
-See [`../audio/signal-chain.md`](../audio/signal-chain.md) for the authoritative order (resolved in Phase 1b research).
+**`rnnoise → TDR Nova → TDR Kotelnikov`** @ **48 kHz**. No brick-wall limiter in this stack.
+
+Authoritative rationale: [`../audio/signal-chain.md`](../audio/signal-chain.md).
+
+## Plugin formats (host-dependent)
+
+VST2 vs VST3 depends on the host (Equalizer APO, Cantabile, Pedalboard3, etc.). This folder documents **processing order and tuning**, not host install paths. See [`../apps/`](../apps/) for host-specific notes.

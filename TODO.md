@@ -152,22 +152,19 @@ Exit criteria: each serious option in `notes/apps/software-landscape.md` links t
 
 Goal: keep plugin decisions separate from host architecture.
 
-- [ ] Rewrite `notes/audio/signal-chain.md` around generic stages first:
-  - [ ] denoise,
-  - [ ] EQ / HPF / tonal shaping,
-  - [ ] compression,
-  - [ ] de-essing,
-  - [ ] limiting.
-- [ ] Then map current candidate plugins to those stages.
-- [ ] Research per-plugin methodology:
-  - [ ] `research/research-rnnoise-YYYY-MM-DD.md` → `notes/vst-plugins/rnnoise.md`
-  - [ ] `research/research-tdr-nova-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-nova.md`
-  - [ ] `research/research-tdr-kotelnikov-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-kotelnikov.md`
-  - [ ] `research/research-tdr-limiter-6-ge-YYYY-MM-DD.md` → `notes/vst-plugins/tdr-limiter-6-ge.md`
-- [ ] Track plugin format needs:
-  - [ ] VST3 preferred in user-mode hosts.
-  - [ ] VST2 allowed for rnnoise if it is the stable path.
-  - [ ] Mixed VST2/VST3 chains allowed where the host supports them.
+- [x] Rewrite `notes/audio/signal-chain.md` around generic stages first:
+  - [x] denoise,
+  - [x] EQ / HPF / tonal shaping,
+  - [x] compression,
+  - [x] de-essing (single Nova, pre-compressor — see signal-chain tradeoffs),
+  - [x] ~~limiting~~ — **dropped**; Kotelnikov handles peaks conservatively.
+- [x] Map plugins: `rnnoise → TDR Nova → TDR Kotelnikov` @ 48 kHz.
+- [x] Research per-plugin methodology:
+  - [x] `research/research-rnnoise-2026-05-24.md` → `notes/vst-plugins/rnnoise.md`
+  - [x] `research/research-tdr-nova-2026-05-24.md` → `notes/vst-plugins/tdr-nova.md`
+  - [x] `research/research-tdr-kotelnikov-2026-05-24.md` → `notes/vst-plugins/tdr-kotelnikov.md`
+  - [x] ~~TDR Limiter 6 GE~~ — removed from stack; note deleted.
+- [x] Plugin formats: documented as host-dependent in `notes/vst-plugins/README.md` (out of scope for plugin-only phase).
 
 ---
 
