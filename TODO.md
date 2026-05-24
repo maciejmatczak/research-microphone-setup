@@ -170,36 +170,27 @@ Goal: keep plugin decisions separate from host architecture.
 
 ## Phase 5 — Final Synthesis
 
-Goal: turn research into reader-friendly notes and an implementation plan.
+Goal: turn research into reader-friendly notes and an active implementation runbook (Cantabile Lite + VB-CABLE). Other architectures stay comparative in the landscape until hands-on proof says otherwise.
 
-- [ ] Finalize `notes/apps/software-landscape.md` as the architecture decision note.
-- [ ] Finalize app notes created in Phase 3.
-- [ ] Write `notes/audio/fundamentals.md`.
-- [ ] Finalize `notes/hardware.md`.
-- [ ] Write `notes/implementation-plan.md` only after a preferred architecture is chosen.
-- [ ] Refresh `README.md` and folder indexes.
+- [x] Sync `notes/apps/software-landscape.md` (chain string, links; neutral architecture narrative).
+- [x] Sync app notes (chain order, limiter removed, links to `implementation-plans/`).
+- [x] Write `notes/audio/fundamentals.md`.
+- [x] Write `notes/hardware.md`.
+- [x] Add `notes/implementation-plans/` (`README.md` + `cantabile-vb-cable.md`); remove `notes/implementation-plan.md`.
+- [x] Refresh `README.md` and folder indexes.
 
-Exit criteria: a reader can understand the architecture choices before installing anything.
+Exit criteria: a reader can understand architecture choices and execute the Cantabile runbook (including routing matrix, daily operability, and verification) before treating the stack as production-ready.
 
 ---
 
-## Phase 6 — Hands-On Validation
+## Phase 6 — Hands-On execution (optional label)
 
-Goal: validate only the strongest candidates on the real machine.
+Goal: run the active runbook on the real machine. Daily operability and verification checklists live in [`notes/implementation-plans/cantabile-vb-cable.md`](./notes/implementation-plans/cantabile-vb-cable.md) §8 — not a separate doc phase.
 
-- [ ] Pick candidates based on architecture research.
-- [ ] Validate daily operability:
-  - [ ] auto-start,
-  - [ ] auto-load config,
-  - [ ] device restore,
-  - [ ] failure visibility,
-  - [ ] low footprint.
-- [ ] Validate call usability:
-  - [ ] acceptable subjective latency,
-  - [ ] no crackle/stutter,
-  - [ ] meeting app sees the processed mic,
-  - [ ] external recorder can capture the processed mic.
-- [ ] Capture deviations back into the relevant research and notes.
+- [ ] Execute [`notes/implementation-plans/cantabile-vb-cable.md`](./notes/implementation-plans/cantabile-vb-cable.md) end-to-end.
+- [ ] Record winning ASIO routing path (A, B, or C).
+- [ ] Capture deviations back into `research/` and relevant `notes/`.
+- [ ] If Cantabile + VB-CABLE fails daily tests, revisit [`notes/apps/software-landscape.md`](./notes/apps/software-landscape.md) for the next architecture trial.
 
 ---
 

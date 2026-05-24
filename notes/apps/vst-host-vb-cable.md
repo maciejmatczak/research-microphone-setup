@@ -23,8 +23,10 @@ The host handles plugin loading, meters, bypass, session restore, and tuning. VB
 This architecture maps well to the desired chain:
 
 ```text
-rnnoise -> TDR Nova -> TDR Kotelnikov -> TDR Nova -> TDR Limiter 6 GE
+rnnoise -> TDR Nova -> TDR Kotelnikov
 ```
+
+Active install runbook: [`../implementation-plans/cantabile-vb-cable.md`](../implementation-plans/cantabile-vb-cable.md).
 
 It avoids Equalizer APO's hidden kernel-path failure mode and gives better plugin control than most integrated apps. The daily weakness is operational: both the host and cable must be ready before a call.
 

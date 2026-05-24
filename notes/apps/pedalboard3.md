@@ -26,14 +26,14 @@ The current practical fit is poor. Research found no packaged GitHub Releases de
 
 ## Processing Support
 
-Pedalboard3 is intentionally VST3-only in the relevant Windows build configuration. That is fine for TDR Nova, TDR Kotelnikov, and TDR Limiter 6 GE.
+Pedalboard3 is intentionally VST3-only in the relevant Windows build configuration. That is fine for TDR Nova and TDR Kotelnikov in the current chain.
 
 The blocker is rnnoise. werman's `noise-suppression-for-voice` ships VST3 builds, but its most proven Windows path is still VST2 in Equalizer APO. No source confirmed werman rnnoise VST3 working in Pedalboard3.
 
 Bench chain:
 
 ```text
-rnnoise VST3 -> TDR Nova VST3 -> TDR Kotelnikov VST3 -> TDR Nova VST3 -> TDR Limiter 6 GE VST3
+rnnoise VST3 -> TDR Nova VST3 -> TDR Kotelnikov VST3
 ```
 
 If rnnoise VST3 fails, Pedalboard3 fails this candidate slot.

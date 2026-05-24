@@ -25,7 +25,7 @@ This means there is no virtual microphone to select. Teams, Zoom, Discord, and r
 The technical fit is real. Equalizer APO can attach to capture devices, run VST plugins, and process the intended style of chain:
 
 ```text
-rnnoise -> TDR Nova -> TDR Kotelnikov -> TDR Nova -> TDR Limiter 6 GE
+rnnoise -> TDR Nova -> TDR Kotelnikov
 ```
 
 The daily fit is weaker. A meeting microphone stack should make the processed path obvious before a call. Equalizer APO does not provide a dedicated processed endpoint, live rack, or always-visible health indicator. A Windows update, driver change, exclusive-mode app path, or plugin load problem can remove processing without making the meeting app look broken.

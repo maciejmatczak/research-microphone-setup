@@ -36,7 +36,7 @@ Element's Windows support covers:
 This makes it flexible for the target chain:
 
 ```text
-rnnoise VST3 or VST2 -> TDR Nova VST3 -> TDR Kotelnikov VST3 -> TDR Nova VST3 -> TDR Limiter 6 GE VST3
+rnnoise VST3 or VST2 -> TDR Nova VST3 -> TDR Kotelnikov VST3
 ```
 
 Disable plugin scanning at startup for daily use after the chain is built. Startup scanning is useful during setup, but it adds delay and exposes the daily path to scanner failures.
@@ -46,7 +46,7 @@ Disable plugin scanning at startup for daily use after the chain is built. Start
 Build a simple linear graph:
 
 ```text
-Audio Input -> rnnoise -> Nova -> Kotelnikov -> Nova -> Limiter -> Audio Output
+Audio Input -> rnnoise -> Nova -> Kotelnikov -> Audio Output
 ```
 
 Set the audio input to the M-Track Solo and the output to `CABLE Input`. Meeting apps select `CABLE Output`.

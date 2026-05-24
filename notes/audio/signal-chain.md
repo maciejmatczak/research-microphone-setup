@@ -110,7 +110,7 @@ Default: leave Discord / Teams / Zoom noise suppression **on** if you prefer. If
 
 **Processed mic must reach the app:** pick the correct input device. On **Discord**, disable **“Bypass System Audio Input Processing”** so system/APO/host processing is not skipped ([werman #201](https://github.com/werman/noise-suppression-for-voice/issues/201)). That setting is independent of Krisp on/off.
 
-Details: [`../implementation-plan.md`](../implementation-plan.md) when populated.
+Install and verification: [`../implementation-plans/cantabile-vb-cable.md`](../implementation-plans/cantabile-vb-cable.md).
 
 ---
 

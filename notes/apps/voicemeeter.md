@@ -28,7 +28,7 @@ That second path is powerful, but it turns the setup into a two-app bridge stack
 
 Potato fits if the microphone is only one part of a broader routing problem: game audio, browser audio, music, chat, monitoring, and multiple virtual outputs. It is mature, widely used, and actively maintained.
 
-It is less attractive for a single meeting microphone because the desired processing chain depends on VSTs. Potato alone cannot load rnnoise, TDR Nova, TDR Kotelnikov, or TDR Limiter directly.
+It is less attractive for a single meeting microphone because the desired processing chain depends on VSTs. Potato alone cannot load rnnoise, TDR Nova, or TDR Kotelnikov directly.
 
 ## Processing Support
 

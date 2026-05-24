@@ -43,7 +43,7 @@ DirectPipe can run its built-in `[Auto]` chain or host external VST2/VST3 plugin
 For this project, use DirectPipe primarily as a host for known plugins:
 
 ```text
-rnnoise or built-in noise removal -> TDR Nova -> TDR Kotelnikov -> TDR Nova -> TDR Limiter 6 GE
+rnnoise or built-in noise removal -> TDR Nova -> TDR Kotelnikov
 ```
 
 The built-in chain is useful for a quick first listen, but the durable comparison should use the same plugin stages as other candidates where possible.

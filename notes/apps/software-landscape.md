@@ -2,7 +2,7 @@
 
 This note compares architecture choices for a normal Windows meeting microphone setup:
 
-`mic -> denoise -> EQ -> compressor -> de-esser / dynamic EQ -> limiter -> Teams / Zoom / Discord`
+`mic -> denoise -> EQ / HPF -> de-esser -> compressor -> Teams / Zoom / Discord` (no dedicated limiter; see [`../audio/signal-chain.md`](../audio/signal-chain.md))
 
 The important question is not "which app has the longest feature list?" It is: **where does processing run, and what microphone device does the call app see?**
 

@@ -30,7 +30,7 @@ Current Wave Link 3 Windows material emphasizes VST3. Older Elgato VST support p
 
 Practical implication:
 
-- TDR Nova, TDR Kotelnikov, and TDR Limiter 6 GE should be tested as VST3.
+- TDR Nova and TDR Kotelnikov should be tested as VST3 (with rnnoise VST3 if available).
 - rnnoise must be tested carefully. If the preferred rnnoise build is VST2-only or unstable as VST3, Wave Link becomes less attractive.
 - Stay at 48 kHz. Older Elgato guidance warns that some plugins, including RNNoise in some contexts, can fail at 96 kHz.
 

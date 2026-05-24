@@ -10,9 +10,8 @@ Curated research and notes for setting up a dynamic-mic voice chain on Windows f
 
 ## Software (current plan)
 
-- **First architecture trials:** Wave Link 3 and VST host + VB-CABLE
-- **Host candidates:** Cantabile first, Element second; DirectPipe as an emerging trial; Pedalboard3 as a lab-only conditional candidate
-- **Fallback:** Equalizer APO for low-latency, low-footprint testing when weak failure visibility is acceptable
+- **Active install track:** Cantabile Lite + VB-CABLE — see [`notes/implementation-plans/cantabile-vb-cable.md`](./notes/implementation-plans/cantabile-vb-cable.md)
+- **Architecture comparison:** Wave Link 3, VoiceMeeter, Equalizer APO, and other hosts — [`notes/apps/software-landscape.md`](./notes/apps/software-landscape.md)
 - **Target chain:** rnnoise → TDR Nova → TDR Kotelnikov @ 48 kHz (no dedicated limiter)
 
 ## Repository layout
@@ -28,8 +27,8 @@ Curated research and notes for setting up a dynamic-mic voice chain on Windows f
 
 1. Read [`TODO.md`](./TODO.md) for the current phase.
 2. Browse [`notes/README.md`](./notes/README.md) for the knowledge index.
-3. When ready to set up, follow [`notes/implementation-plan.md`](./notes/implementation-plan.md).
+3. When ready to set up, follow [`notes/implementation-plans/cantabile-vb-cable.md`](./notes/implementation-plans/cantabile-vb-cable.md).
 
 ## Status
 
-**Phase:** Phase 3 app synthesis complete. Start with [`notes/apps/software-landscape.md`](./notes/apps/software-landscape.md), then read the app note for the architecture being tested.
+**Phase:** Phase 5 complete for the Cantabile + VB-CABLE runbook. Execute that plan on hardware; compare other architectures in [`notes/apps/software-landscape.md`](./notes/apps/software-landscape.md) if the active track fails.

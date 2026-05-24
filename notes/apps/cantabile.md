@@ -36,12 +36,14 @@ The deciding issue is routing. Cantabile's documentation says ASIO provides full
 Cantabile supports VST2 and VST3. That is ideal for a mixed chain:
 
 ```text
-rnnoise VST3 or VST2 -> TDR Nova VST3 -> TDR Kotelnikov VST3 -> TDR Nova VST3 -> TDR Limiter 6 GE VST3
+rnnoise (VST3 or VST2) -> TDR Nova VST3 -> TDR Kotelnikov VST3
 ```
 
 Use 64-bit plugins. Cantabile 4 is 64-bit only; 32-bit plugins require jBridge and should not be part of the first daily test.
 
-Lite appears sufficient for the fixed chain. Solo may matter for built-in recording. Performer may matter only if states, Live Mode, Stream Deck, Web UI, or remote control become valuable after the basic path works.
+**Lite** is the edition for this stack. Solo/Performer are optional upgrades only if recording or advanced performance features matter later.
+
+Install runbook: [`../implementation-plans/cantabile-vb-cable.md`](../implementation-plans/cantabile-vb-cable.md).
 
 ## Routing Model
 
