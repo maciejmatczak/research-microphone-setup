@@ -30,9 +30,9 @@
 	<LabelVirtualStrip3></LabelVirtualStrip3>
 	<VMOptions MonitorOnSEL='0' SliderRelative='0' />
 	<K7BUSRoute busa='1' busa2='1' busa3='1'  busa4='1'  busa5='1' busb='1' busb2='1' busb3='1' dblevel='0.00' />
-	<Strip index='1' layout='2' mute='0' vaio='0' solo='0' mono='0' muc='0' EQon='1' prg_c='1' prg_g='1' prg_d='0' busa='1' busa2='0' busa3='0' busa4='0' busa5='0' busb='0' busb2='1' busb3='0' karaoke='0' dblevel='0.00' dblimit='12.00' layer1='0.00' layer2='0.00' layer3='0.00' layer4='0.00' layer5='0.00' layer6='0.00' layer7='0.00' layer8='0.00' />
-	<StripComp index='1' gainin='12.76' attack='10.0' release='50.0' knee='0.50' comprate='2.958' threshold='-15.16' automakeup='0' gainout='0.00' />
-	<StripGate index='1' thresin='-49.86' damping='-41.82' bpsidechain='100' attack='0.0' hold='500.0' release='1000.0' />
+	<Strip index='1' layout='0' mute='0' vaio='0' solo='0' mono='0' muc='0' EQon='1' prg_c='1' prg_g='1' prg_d='0' busa='0' busa2='0' busa3='0' busa4='0' busa5='0' busb='0' busb2='1' busb3='0' karaoke='0' dblevel='0.00' dblimit='12.00' layer1='0.00' layer2='0.00' layer3='0.00' layer4='0.00' layer5='0.00' layer6='0.00' layer7='0.00' layer8='0.00' />
+	<StripComp index='1' gainin='10.24' attack='10.0' release='50.0' knee='0.50' comprate='2.958' threshold='-15.16' automakeup='0' gainout='0.00' />
+	<StripGate index='1' thresin='-52.31' damping='-41.82' bpsidechain='100' attack='0.0' hold='500.0' release='1000.0' />
 	<StripPitch index='1' pitchon='0' drywet='100.00' pitchvalue='3.00' formantlo='3.00' formantmed='2.00' formanthigh='1.00' />
 	<Strip index='1' sendR='0.00' postR='0' sendD='0.00' postD='0' sendFx1='0.00' postFx1='0' sendFx2='0.00' postFx2='0' />
 	<Strip index='1' paneltype='1' Panel3Dx='0.000' Panel3Dy='0.000' ColorPanelx='0.000' ColorPanely='0.000' ModPanelx='0.000' ModPanely='0.000' audibility_c='0.00' audibility_g='0.00' denoiser_g='4.02' dn_bypass='0' dn_learn='1' />
